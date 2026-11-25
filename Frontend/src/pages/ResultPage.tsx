@@ -7,6 +7,7 @@ import { celebrationMatch, claimCelebration, matchRewardState } from '../service
 import { MatchRankPanel } from '../components/RankWidgets';
 import { MatchRewardPanel } from '../components/RewardWidgets';
 import '../styles/result.css';
+import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
 
 const COLOR_NAMES: Record<string, string> = { RED: '빨강', BLUE: '파랑', GREEN: '초록', YELLOW: '노랑' };
 const STATS: { key: keyof GameResultRow; label: string }[] = [
@@ -119,7 +120,7 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
               const color = player?.color.toLowerCase() ?? 'none';
               return (
                 <li key={entry.userId} className={`result-row${isMe ? ' is-me' : ''}${row?.isWinner ? ' is-winner' : ''}`} data-user={entry.userId}>
-                  <span className={`result-avatar is-${color}`}><Silhouette /></span>
+                  <span className={`result-avatar is-${color}`}>{player && CHARACTER_ILLUSTRATIONS[player.characterId] ? <img src={CHARACTER_ILLUSTRATIONS[player.characterId]} alt="" /> : <Silhouette />}</span>
                   <div className="result-bar">
                     <strong className="result-rank">{row ? `${row.rank}위` : '…'}</strong>
                     <span className="result-who">
@@ -156,7 +157,7 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
               <svg viewBox="0 0 40 60" aria-hidden="true"><path d="M6 58 C30 50 36 26 24 2 M26 46 l10 -2 M30 34 l9 -4 M30 22 l8 -6 M26 11 l6 -7" /></svg>
             </h2>
             <figure className={`result-portrait is-${winner?.color.toLowerCase() ?? 'none'}`}>
-              {result ? <Silhouette /> : <span className="result-wait">?</span>}
+              {result ? (winner && CHARACTER_ILLUSTRATIONS[winner.characterId] ? <img src={CHARACTER_ILLUSTRATIONS[winner.characterId]} alt="" /> : <Silhouette />) : <span className="result-wait">?</span>}
             </figure>
             <p className="result-winner-name">
               {result ? (

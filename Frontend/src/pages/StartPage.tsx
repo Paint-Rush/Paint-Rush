@@ -8,7 +8,7 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
     <main className={hasImage ? 'start-page' : 'start-page start-page-empty'}>
       <div className="start-art">
         {hasImage ? (
-          <img src="storyboard/start.png" alt="Paint Rush" width={1289} height={724} onError={() => setHasImage(false)} />
+          <img src="art/title-v1.png" alt="Paint Rush" width={1289} height={724} onError={() => setHasImage(false)} />
         ) : (
           <h1>Paint Rush</h1>
         )}

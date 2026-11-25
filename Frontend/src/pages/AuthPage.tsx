@@ -57,7 +57,7 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
 
   return (
     <main className="auth-page">
-      <img className="auth-background" src="storyboard/start.png" alt="" width={1289} height={724} />
+      <img className="auth-background" src="art/title-v1.png" alt="" width={1289} height={724} />
       <button className="auth-back" type="button" disabled={isLoading} onClick={onBack}>← 처음으로</button>
       <section className={isRegister ? 'auth-panel auth-panel-register' : 'auth-panel'} aria-labelledby="auth-title">
         <h1 id="auth-title" className="auth-title" aria-label={isRegister ? 'SIGN UP' : 'SIGN IN'}>

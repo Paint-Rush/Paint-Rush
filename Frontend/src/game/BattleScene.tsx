@@ -210,7 +210,7 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
         const card = getCard(id), cost = card?.cost ?? null;
         const available = usable(id);
         const isActive = activeId === id && active?.index === index;
-        return <button key={`${index}-${id}`} className={`server-hand-card${available ? ' usable' : ''}${isActive ? ' active-card' : ''}`} aria-label={`${index + 1}번 손패 ${cardName(id)} 사용`} aria-pressed={isActive} disabled={!available} title={`${card?.type ?? id}${cost === null ? ' · 코스트 확인 필요' : ` · 코스트 ${cost}`}`} onClick={() => toggleCard(index, id)}>
+        return <button key={`${index}-${id}`} data-card={id} className={`server-hand-card${available ? ' usable' : ''}${isActive ? ' active-card' : ''}`} aria-label={`${index + 1}번 손패 ${cardName(id)} 사용`} aria-pressed={isActive} disabled={!available} title={`${card?.type ?? id}${cost === null ? ' · 코스트 확인 필요' : ` · 코스트 ${cost}`}`} onClick={() => toggleCard(index, id)}>
           {isActive && <span className="card-selected-label" aria-hidden="true">선택됨</span>}
           <small>{card?.type ?? '—'}<span>{cost ?? '—'}</span></small>
           <strong>{cardName(id)}</strong><b>{card ? ICONS[card.type] : '?'}</b>

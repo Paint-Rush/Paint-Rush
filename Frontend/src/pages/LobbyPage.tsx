@@ -97,7 +97,7 @@ export default function LobbyPage({ token, onGame, onLogout, onRanking = () => {
   return (
     <main className="lobby-page">
       <div className="lobby-art">
-        <img src="storyboard/lobby.png" alt="" width={1672} height={941} />
+        <img src="art/lobby-v1.png" alt="" width={1672} height={941} />
 
         <p className="lobby-patch lobby-level" style={area(283, 28, 145, 54)}>
           Lv. {account ? account.level.toLocaleString('ko-KR') : error ? '?' : '…'}

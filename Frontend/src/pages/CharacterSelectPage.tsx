@@ -126,7 +126,7 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
               disabled={position === 'hidden' || isConfirmed}
               onClick={() => choose(character.characterId)}
             >
-              <span className="character-card-name" title={character.name}>{character.name}</span>
+              {CHARACTER_ILLUSTRATIONS[character.characterId] && <img className="character-card-portrait" src={CHARACTER_ILLUSTRATIONS[character.characterId]} alt="" />}<span className="character-card-name" title={character.name}>{character.name}</span>
             </button>
           ))}
           {carousel.length > 0 ? null : (

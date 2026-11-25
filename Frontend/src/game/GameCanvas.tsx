@@ -117,21 +117,18 @@ export const GameCanvas = forwardRef<CanvasControls, Props>(function GameCanvas(
                 avatars.circle(x, y, 20).fill({ color: '#ffffff', alpha: 0.55 }).stroke({ color: COLORS[p.color], width: 3 });
                 avatars.moveTo(x - 8, y - 22).lineTo(x + 8, y - 6).moveTo(x + 8, y - 22).lineTo(x - 8, y - 6).stroke({ color: '#24313b', width: 3 });
               };
-              if (isBlueprint) {
-                avatars.circle(x, y - 14, 10).stroke({ color: '#171717', width: 2.4 });
-                avatars.moveTo(x, y - 4).lineTo(x, y + 19).moveTo(x, y).lineTo(x - 14, y + 10)
-                  .moveTo(x, y).lineTo(x + 14, y + 10).moveTo(x, y + 19).lineTo(x - 12, y + 36)
-                  .moveTo(x, y + 19).lineTo(x + 12, y + 36).stroke({ color: '#171717', width: 2.4 });
-                knockMark();
-                continue;
-              }
-              avatars.ellipse(x, y + 14, 16, 6).fill({ color: '#17232b', alpha: 0.35 });
-              if (p.id === current.selfId) avatars.circle(x, y, 21).stroke({ color: '#fff', width: 3 });
-              avatars.roundRect(x - 11, y - 1, 22, 23, 4).fill(COLORS[p.color]);
-              avatars.circle(x, y - 11, 12).fill('#f6e4c9');
-              avatars.roundRect(x - 13, y - 22, 26, 10, 3).fill(COLORS[p.color]);
-              avatars.rect(x - 6, y - 13, 3, 4).rect(x + 3, y - 13, 3, 4).fill('#24313b');
-              avatars.roundRect(x + 10, y, 6, 19, 2).fill('#24313b');
+              avatars.ellipse(x, y + 17, 16, 5).fill({ color: '#17232b', alpha: 0.2 });
+              if (p.id === current.selfId) avatars.circle(x, y, 23).stroke({ color: '#ffffff', width: 2 });
+              const sprite = [
+                '....NNNNNN......', '...NCCCCCCN.....', '..NCCCCCCCCN....', '..NNNNNNNNNN....',
+                '...NSSSSSSN.....', '...NSNSSNSN.....', '....SSSSSS......', '.....NNNN....RR.',
+                '..NNCCCCCCNN.RR.', '..NSCCCCCCSNRRR.', '..NSCCCCCCSN.N..', '...NCCCCCCN..N..',
+                '....NNNNNN...N..', '....NDDDDN......', '....NDDDDN......', '...NNN..NNN.....',
+              ];
+              const palette: Record<string, string> = { N: '#19283e', C: COLORS[p.color], S: '#f6d7b1', D: '#33415c', R: COLORS[p.color] };
+              sprite.forEach((row, sy) => [...row].forEach((pixel, sx) => {
+                if (palette[pixel]) avatars.rect(x - 20 + sx * 2.5, y - 24 + sy * 2.5, 2.5, 2.5).fill(palette[pixel]);
+              }));
               if (!p.connected) avatars.circle(x, y - 28, 4).fill('#aaa');
               knockMark();
             }

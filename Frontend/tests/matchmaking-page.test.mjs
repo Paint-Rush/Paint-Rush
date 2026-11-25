@@ -40,7 +40,7 @@ test('matchmaking page renders each server phase on the storyboard', async () =>
   const { render, cleanup } = await loadRenderer();
   try {
     const waiting = render({ phase: 'waiting', connected: true, queue: { waiting: 1, matchSize: 2 } });
-    assert.match(waiting, /storyboard\/matching\.png/);
+    assert.match(waiting, /art\/city-v1\.png/);
     assert.match(waiting, /상대를 찾는 중/);
     assert.match(waiting, /대기열 1명 · 2명이 모이면 시작/);
     assert.match(waiting, /<button type="button">매칭 취소<\/button>/);
@@ -66,9 +66,9 @@ test('match found page shows only the real participants and the server ready tim
   const { render, cleanup } = await loadRenderer();
   try {
     const ready = render({ phase: 'ready', connected: true, userId: 1, roomId: '7f9c2b1e-0000-4000-8000-000000000001', players, readySeconds: 7, syncedAt: 1000000 });
-    assert.match(ready, /storyboard\/match-found\.png/);
+    assert.match(ready, /art\/city-v1\.png/);
     assert.equal(ready.match(/class="match-player( is-me)?"/g).length, 2);
-    assert.match(ready, /class="match-player is-me"[^>]*><strong[^>]*>테스트 캐릭터 2<\/strong>.*플레이어 #1 \(나\)/);
+    assert.match(ready, /class="match-player is-me"[^>]*>.*?<strong[^>]*>테스트 캐릭터 2<\/strong>.*플레이어 #1 \(나\)/);
     assert.match(ready, /테스트 캐릭터 1<\/strong>.*파랑 · 플레이어 #2</);
     assert.equal(ready.match(/class="match-veil"/g).length, 4);
     assert.match(ready, /role="timer">7<\/strong>/);
@@ -81,7 +81,7 @@ test('match found page shows only the real participants and the server ready tim
     assert.match(started, /role="timer">GO</);
 
     const lost = render({ phase: 'error', roomId: 'room-1', players, error: { code: 'game_disconnected', message: '게임 서버 연결이 끊겼습니다. 다시 연결해 주세요.' } });
-    assert.match(lost, /match-found\.png/);
+    assert.match(lost, /city-v1\.png/);
     assert.match(lost, />다시 연결</);
   } finally {
     await cleanup();

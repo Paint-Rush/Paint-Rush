@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { MatchPhase, MatchPlayer, MatchSession } from '../types/game';
 import { readySecondsLeft } from '../services/gameSocket';
 import '../styles/matchmaking.css';
+import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
 
 function area(width: number, height: number) {
   return (x: number, y: number, w: number, h: number): CSSProperties => ({
@@ -76,7 +77,7 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
     return (
       <main className="match-page is-waiting" style={{ '--art-ratio': 1808 / 1018, '--art-base': 1808 } as CSSProperties}>
         <div className="match-art">
-          <img src="storyboard/matching.png" alt="" width={1808} height={1018} />
+          <img src="art/city-v1.png" alt="" width={1808} height={1018} />
           <span className="match-dots" style={waitingArea(984, 806, 66, 38)} aria-hidden="true">
             {phase === 'waiting' || phase === 'joining' ? <><i /><i /><i /></> : null}
           </span>
@@ -113,13 +114,13 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
   return (
     <main className="match-page is-found" style={{ '--art-ratio': 1805 / 1013, '--art-base': 1805 } as CSSProperties}>
       <div className="match-art">
-        <img src="storyboard/match-found.png" alt="" width={1805} height={1013} />
+        <img src="art/city-v1.png" alt="" width={1805} height={1013} />
         {PLAYER_SLOTS.map((slot, index) => {
           const player = session.players[index];
           if (!player) return slot.veil?.map((box, part) => <div key={`${index}-${part}`} className="match-veil" style={box} />) ?? null;
           return (
             <p key={player.userId} className={player.userId === session.userId ? 'match-player is-me' : 'match-player'} style={slot.label}>
-              <PlayerLabel player={player} isMe={player.userId === session.userId} />
+              <img className="match-painter" src={CHARACTER_ILLUSTRATIONS[player.characterId]} alt="" /><PlayerLabel player={player} isMe={player.userId === session.userId} />
             </p>
           );
         })}
