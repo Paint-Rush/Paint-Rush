@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { submitAuthForm, type AuthToken } from '../services/auth';
 import * as sfx from '../game/sfx';
 import '../styles/auth.css';
@@ -65,7 +65,11 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
       <div className="auth-ink auth-ink-a" aria-hidden="true" />
       <div className="auth-ink auth-ink-b" aria-hidden="true" />
       <button className="auth-back" type="button" disabled={isLoading} onClick={() => { sfx.uiClick(); onBack(); }}>← 처음으로</button>
-      <section className={isRegister ? 'auth-panel auth-panel-register' : 'auth-panel'} aria-labelledby="auth-title">
+      <section
+        className={isRegister ? 'auth-panel auth-panel-register tx-depth' : 'auth-panel tx-depth'}
+        style={{ '--tx-depth': 1.5 } as CSSProperties}
+        aria-labelledby="auth-title"
+      >
         <h1 id="auth-title" className="auth-title">{isRegister ? '회원가입' : '로그인'}</h1>
         <form className="auth-form" onSubmit={handleSubmit} onChange={() => setMessage('')} aria-busy={isLoading}>
           <label className="auth-label" htmlFor="username">아이디</label>

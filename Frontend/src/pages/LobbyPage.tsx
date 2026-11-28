@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
 import { levelProgress, loadLobbyAccount, loadLobbyWallet, type LobbyAccount } from '../services/account';
 import { loadMyRank, type MyRank } from '../services/rank';
@@ -127,7 +127,7 @@ export default function LobbyPage({ token, onGame, onLogout, onRanking, onDeck, 
         {onRanking && <button className="lobby-rank-open" type="button" onClick={() => { uiOpen(); onRanking(); }}>랭킹 보기 ▶</button>}
       </section>
 
-      <nav className="lobby-menu" aria-label="로비 메뉴">
+      <nav className="lobby-menu tx-depth" style={{ '--tx-depth': 1.8 } as CSSProperties} aria-label="로비 메뉴">
         <button className="lobby-menu-button is-primary" type="button" onClick={() => { uiClick(); onGame(); }}><span>GAME</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 8 8-8 8" /></svg></button>
         {onDeck && <button className="lobby-menu-button" type="button" onClick={() => { uiClick(); onDeck(); }}>DECK</button>}
       </nav>

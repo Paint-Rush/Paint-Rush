@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
 import { cardName, loadCards, type CardCatalog } from '../services/cards';
 import { loadDeck, saveDeck } from '../services/decks';
@@ -96,7 +96,7 @@ export default function DeckPage({ token, onBack, api = DEFAULT_API }: DeckPageP
       {status.kind === 'ready' && slots && catalog && (
         <>
           <div className="deck-workspace">
-            <aside className="deck-detail" aria-label="선택한 카드 상세">
+            <aside className="deck-detail tx-depth" style={{ '--tx-depth': 1.6 } as CSSProperties} aria-label="선택한 카드 상세">
               {selectedId && <div key={`${selectedSlot}-${selectedId}`} className="deck-detail-card"><CardFace id={selectedId} card={catalog[selectedId]} /></div>}
               <h2>{selectedId ? cardName(selectedId) : '카드 선택'}</h2>
               <p>{selectedId && catalog[selectedId]?.type === 'ATTACK' ? '범위 안의 적과 타일을 공격합니다.' : '목표 위치로 이동하며 타일을 채색합니다.'}</p>

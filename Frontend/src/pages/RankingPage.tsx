@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
 import {
   CHALLENGER_LIMIT,
@@ -84,7 +84,7 @@ export function RankingView({
 
   return (
     <main className="ranking-page">
-      <header className="ranking-head">
+      <header className="ranking-head tx-depth" style={{ '--tx-depth': 1.4 } as CSSProperties}>
         <button type="button" className="rank-button is-back" onClick={onBack}><span aria-hidden="true">◀</span> 로비</button>
         <h1>RANKING</h1>
         <p>Master 이상 · RP 순위</p>

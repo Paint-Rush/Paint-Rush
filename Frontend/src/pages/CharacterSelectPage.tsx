@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
 import { findCharacter, loadCharacterSelection, type PlayableCharacter } from '../services/characters';
 import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
@@ -80,7 +80,7 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
         <button className="char-back" type="button" onClick={goHome}>← HOME</button>
       </header>
 
-      <div className="char-stage">
+      <div className="char-stage tx-depth" style={{ '--tx-depth': 1.7 } as CSSProperties}>
         {error ? (
           <div className="char-message" role="alert">
             <span className="char-error" title={error}>{error}</span>
@@ -113,7 +113,7 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
         </section>
       )}
 
-      <footer className="char-footer">
+      <footer className="char-footer tx-depth" style={{ '--tx-depth': 1.9 } as CSSProperties}>
         <div className="char-roster" role="radiogroup" aria-label="캐릭터 선택">
           {(characters ?? []).map((character) => (
             <button

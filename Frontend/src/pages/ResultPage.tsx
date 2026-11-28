@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameSocket } from '../services/gameSocket';
 import { ResultExit, type ResultExitState } from '../services/resultExit';
 import type { GameResultRow, MatchPlayer, MatchSession } from '../types/game';
@@ -104,7 +104,7 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
         <div className="result-ink result-ink-a" aria-hidden="true" />
         <div className="result-ink result-ink-b" aria-hidden="true" />
 
-        <header className="result-head" aria-live="polite">
+        <header className="result-head tx-depth" style={{ '--tx-depth': 1.6 } as CSSProperties} aria-live="polite">
           <h1 className={`result-outcome is-${outcome === 'WIN' ? 'win' : outcome === 'LOSE' ? 'lose' : 'pending'}`} role="status">{outcome}</h1>
           <p className="result-sub">
             {rows

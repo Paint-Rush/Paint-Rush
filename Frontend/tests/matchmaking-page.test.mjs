@@ -67,8 +67,8 @@ test('match found page shows only the real participants and the server ready tim
   try {
     const ready = render({ phase: 'ready', connected: true, userId: 1, roomId: '7f9c2b1e-0000-4000-8000-000000000001', players, readySeconds: 7, syncedAt: 1000000 });
     assert.match(ready, /art\/city-v1\.png/);
-    assert.equal(ready.match(/class="match-player( is-me)?"/g).length, 2);
-    assert.match(ready, /class="match-player is-me"[^>]*>.*?<strong[^>]*>테스트 캐릭터 2<\/strong>.*플레이어 #1 \(나\)/);
+    assert.equal(ready.match(/class="match-player( is-me)? tx-depth"/g).length, 2);
+    assert.match(ready, /class="match-player is-me tx-depth"[^>]*>.*?<strong[^>]*>테스트 캐릭터 2<\/strong>.*플레이어 #1 \(나\)/);
     assert.match(ready, /테스트 캐릭터 1<\/strong>.*파랑 · 플레이어 #2</);
     assert.equal(ready.match(/class="match-veil"/g).length, 4);
     assert.match(ready, /role="timer">7<\/strong>/);

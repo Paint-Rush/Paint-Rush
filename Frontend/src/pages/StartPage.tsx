@@ -118,10 +118,10 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
         </div>
       </div>
       <LiquidPaintFrame />
-      <h1 className="start-title">
+      <h1 className="start-title tx-depth" style={{ '--tx-depth': 1.3 } as CSSProperties}>
         <img className="start-logo" src="art/paint-rush-logo-v2.png" alt="Paint Rush" draggable={false} />
       </h1>
-      <div className="start-action">
+      <div className="start-action tx-depth" style={{ '--tx-depth': 1.8 } as CSSProperties}>
         <button className="start-button" type="button" onClick={start}>
           <span>START</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>

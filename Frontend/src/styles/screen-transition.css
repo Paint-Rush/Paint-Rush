@@ -1,0 +1,57 @@
+/* 화면 전환: 전체 슬라이드 + 전경(일러스트·버튼) 가중치 패럴랙스.
+   .tx-depth + --tx-depth(1 기준, 높을수록 가까운/전경 요소)를 준 요소는
+   화면 전체 슬라이드 위에 추가로 더 크고 빠르게 움직이며 먼저 사라지고 나중에(스냅 없이) 들어온다. */
+
+.screen-transition {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+.screen-exit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.screen-enter {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes tx-root-exit-up { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, -64px, 0); opacity: 0; } }
+@keyframes tx-root-exit-down { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, 64px, 0); opacity: 0; } }
+@keyframes tx-root-enter-up { from { transform: translate3d(0, 64px, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes tx-root-enter-down { from { transform: translate3d(0, -64px, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+
+.screen-exit-up { animation: tx-root-exit-up 480ms cubic-bezier(.4, 0, 1, 1) forwards; }
+.screen-exit-down { animation: tx-root-exit-down 480ms cubic-bezier(.4, 0, 1, 1) forwards; }
+.screen-enter-up { animation: tx-root-enter-up 420ms var(--ui-ease, cubic-bezier(.16, 1, .3, 1)) forwards; }
+.screen-enter-down { animation: tx-root-enter-down 420ms var(--ui-ease, cubic-bezier(.16, 1, .3, 1)) forwards; }
+
+.tx-depth {
+  --tx-dist: calc(18px + var(--tx-depth, 1) * 40px);
+  --tx-dur: calc(560ms - var(--tx-depth, 1) * 170ms);
+  will-change: transform, opacity;
+}
+
+@keyframes tx-depth-exit-up { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, calc(var(--tx-dist) * -1), 0); opacity: 0; } }
+@keyframes tx-depth-exit-down { from { transform: translate3d(0, 0, 0); opacity: 1; } to { transform: translate3d(0, var(--tx-dist), 0); opacity: 0; } }
+@keyframes tx-depth-enter-up { from { transform: translate3d(0, var(--tx-dist), 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes tx-depth-enter-down { from { transform: translate3d(0, calc(var(--tx-dist) * -1), 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+
+.screen-exit-up .tx-depth { animation: tx-depth-exit-up var(--tx-dur) cubic-bezier(.4, 0, 1, 1) forwards; }
+.screen-exit-down .tx-depth { animation: tx-depth-exit-down var(--tx-dur) cubic-bezier(.4, 0, 1, 1) forwards; }
+.screen-enter-up .tx-depth { animation: tx-depth-enter-up var(--tx-dur) var(--ui-ease, cubic-bezier(.16, 1, .3, 1)) calc(var(--tx-depth, 1) * 25ms) backwards; }
+.screen-enter-down .tx-depth { animation: tx-depth-enter-down var(--tx-dur) var(--ui-ease, cubic-bezier(.16, 1, .3, 1)) calc(var(--tx-depth, 1) * 25ms) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-exit-up, .screen-exit-down, .screen-enter-up, .screen-enter-down,
+  .screen-exit-up .tx-depth, .screen-exit-down .tx-depth,
+  .screen-enter-up .tx-depth, .screen-enter-down .tx-depth {
+    animation: none;
+  }
+}

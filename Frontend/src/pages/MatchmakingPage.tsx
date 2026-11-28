@@ -95,7 +95,7 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
           <span className="match-dots" style={waitingArea(984, 806, 66, 38)} aria-hidden="true">
             {phase === 'waiting' || phase === 'joining' ? <><i /><i /><i /></> : null}
           </span>
-          <section className="match-card match-queue" style={waitingArea(1086, 748, 520, 168)} aria-live="polite">
+          <section className="match-card match-queue tx-depth" style={{ ...waitingArea(1086, 748, 520, 168), '--tx-depth': 1.6 } as CSSProperties} aria-live="polite">
             <p className="match-title" role="status">{QUEUE_LABELS[phase] ?? '매칭 준비 중'}</p>
             {queueDetail && <p className={error ? 'match-detail is-error' : 'match-detail'}>{queueDetail}</p>}
             <div className="match-actions">
@@ -129,7 +129,7 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
           const player = session.players[index];
           if (!player) return slot.veil?.map((box, part) => <div key={`${index}-${part}`} className="match-veil" style={box} />) ?? null;
           return (
-            <p key={player.userId} className={player.userId === session.userId ? 'match-player is-me' : 'match-player'} style={slot.label}>
+            <p key={player.userId} className={player.userId === session.userId ? 'match-player is-me tx-depth' : 'match-player tx-depth'} style={{ ...slot.label, '--tx-depth': 1.6 } as CSSProperties}>
               <img className="match-painter" src={CHARACTER_ILLUSTRATIONS[player.characterId]} alt="" /><PlayerLabel player={player} isMe={player.userId === session.userId} />
             </p>
           );

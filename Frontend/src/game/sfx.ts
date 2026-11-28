@@ -111,13 +111,41 @@ function arpeggio(freqs: number[], step: number, type: OscillatorType = 'square'
   freqs.forEach((freq, index) => tone({ freq, duration: step * 1.4, type, peak, delay: index * step }));
 }
 
-// ---- UI ----
-export const uiHover = () => tone({ freq: 740, duration: 0.05, type: 'sine', peak: 0.05 });
-export const uiClick = () => tone({ freq: 520, duration: 0.07, type: 'square', peak: 0.12 });
-export const uiToggle = () => tone({ freq: 420, duration: 0.08, type: 'triangle', peak: 0.12, glideTo: 620 });
-export const uiError = () => tone({ freq: 180, duration: 0.18, type: 'sawtooth', peak: 0.15, glideTo: 110 });
-export const uiOpen = () => arpeggio([392, 523, 659], 0.045, 'triangle', 0.1);
-export const uiClose = () => arpeggio([523, 392], 0.05, 'triangle', 0.08);
+/** 대역폭을 가진 노이즈로 만드는 부드러운 스와시/휘파람 소리. 화면 전환처럼 공간이 움직이는 느낌에 쓴다. */
+function whoosh(duration: number, peak: number, freqFrom: number, freqTo: number, delay = 0): void {
+  const context = audioContext();
+  if (!context || readVolume() <= 0) return;
+  const start = context.currentTime + delay;
+  const source = context.createBufferSource();
+  source.buffer = ensureNoiseBuffer(context);
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.8;
+  filter.frequency.setValueAtTime(jitter(freqFrom, 0.08), start);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(60, jitter(freqTo, 0.08)), start + duration);
+  const gain = context.createGain();
+  const amount = jitter(peak, 0.1) * (readVolume() / 100);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, amount), start + duration * 0.4);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(context.destination);
+  source.start(start);
+  source.stop(start + duration + 0.02);
+}
+
+// ---- UI: 기계음·아케이드풍 대신 부드러운 사인파 톤 위주의 모던 웹 상호작용 사운드 ----
+export const uiHover = () => tone({ freq: 880, duration: 0.045, type: 'sine', peak: 0.03 });
+export const uiClick = () => { noiseBurst(0.025, 0.05, 3400); tone({ freq: 660, duration: 0.05, type: 'sine', peak: 0.065, glideTo: 580 }); };
+export const uiToggle = () => tone({ freq: 520, duration: 0.09, type: 'sine', peak: 0.07, glideTo: 660 });
+export const uiError = () => tone({ freq: 320, duration: 0.15, type: 'triangle', peak: 0.09, glideTo: 220 });
+export const uiOpen = () => { tone({ freq: 500, duration: 0.12, type: 'sine', peak: 0.055, glideTo: 640 }); tone({ freq: 640, duration: 0.14, type: 'sine', peak: 0.04, glideTo: 760, delay: 0.03 }); };
+export const uiClose = () => tone({ freq: 580, duration: 0.11, type: 'sine', peak: 0.05, glideTo: 400 });
+
+/** 화면전환 전용: 짧고 부드러운 공기 스와시. forward는 올라가는 전환, back은 내려가는 전환. */
+export const screenTransition = (direction: 'forward' | 'back' = 'forward') =>
+  whoosh(0.24, 0.07, direction === 'forward' ? 520 : 820, direction === 'forward' ? 1500 : 360);
 
 // ---- 로비/매칭 ----
 export const matchFound = () => arpeggio([392, 494, 587, 784], 0.07, 'square', 0.14);
