@@ -72,12 +72,12 @@ test('match found page shows only the real participants and the server ready tim
     assert.match(ready, /테스트 캐릭터 1<\/strong>.*파랑 · 플레이어 #2</);
     assert.equal(ready.match(/class="match-veil"/g).length, 4);
     assert.match(ready, /role="timer">7<\/strong>/);
-    assert.match(ready, /방 7f9c2b1e · 연결 유지 중/);
+    assert.doesNotMatch(ready, /방 7f9c2b1e|연결 유지 중/);
     assert.doesNotMatch(ready, /레벨|전적|Lv\./);
 
     const started = render({ phase: 'started', connected: true, userId: 1, roomId: 'room-1', players, readySeconds: 0, syncedAt: 1000000 });
     assert.match(started, /경기 시작!/);
-    assert.match(started, /인게임 화면 준비 중/);
+    assert.doesNotMatch(started, /인게임 화면 준비 중/);
     assert.match(started, /role="timer">GO</);
 
     const lost = render({ phase: 'error', roomId: 'room-1', players, error: { code: 'game_disconnected', message: '게임 서버 연결이 끊겼습니다. 다시 연결해 주세요.' } });
@@ -96,9 +96,24 @@ test('the app keeps one game socket outside the matchmaking page', async () => {
   assert.match(app, /gameSocket\.close\(\)/);
   const page = await readFile(new URL('../src/pages/MatchmakingPage.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /new WebSocket|GameSocket/);
-  const config = await readFile(new URL('../vite.config.ts', import.meta.url), 'utf8');
-  assert.equal(config.match(/'\/ws': \{ target: 'ws:\/\/127\.0\.0\.1:8000', ws: true \}/g).length, 2);
-  for (const path of ["'/api'", "'/users'", "'/characters'"]) assert.equal(config.split(path).length - 1, 2);
+  const { loadConfigFromFile } = await import('vite');
+  const { fileURLToPath } = await import('node:url');
+  const previousTarget = process.env.PAINT_RUSH_API_TARGET;
+  try {
+    for (const target of [undefined, 'http://127.0.0.1:8011']) {
+      if (target) process.env.PAINT_RUSH_API_TARGET = target;
+      else delete process.env.PAINT_RUSH_API_TARGET;
+      const { config } = await loadConfigFromFile({ command: 'serve', mode: 'test' }, fileURLToPath(new URL('../vite.config.ts', import.meta.url)));
+      const expected = target || 'http://127.0.0.1:8000';
+      for (const section of [config.server, config.preview]) {
+        for (const path of ['/api', '/users', '/characters', '/rankings', '/cards']) assert.equal(section.proxy[path], expected);
+        assert.deepEqual(section.proxy['/ws'], { target: expected.replace(/^http/, 'ws'), ws: true });
+      }
+    }
+  } finally {
+    if (previousTarget === undefined) delete process.env.PAINT_RUSH_API_TARGET;
+    else process.env.PAINT_RUSH_API_TARGET = previousTarget;
+  }
 });
 
 test('matchmaking storyboards are the full-resolution Figma originals', async () => {

@@ -1,0 +1,111 @@
+.deck-page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 28px max(20px, calc((100vw - 760px) / 2));
+  overflow: auto;
+  background: #fff9eb;
+  color: #16243d;
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+}
+
+.deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.deck-header h1 {
+  margin: 0;
+  font: 900 32px/1 'Arial Black', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.deck-back {
+  padding: 8px 16px;
+  border: 3px solid #16243d;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 #16243d;
+}
+
+.deck-summary {
+  margin: 0;
+  font-weight: 700;
+}
+
+.deck-state {
+  font-weight: 600;
+}
+
+.deck-error button {
+  margin-left: 8px;
+}
+
+.deck-slots {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 3px solid #16243d;
+  border-radius: 12px;
+  background: #fffdf6;
+  box-shadow: 4px 4px 0 #16243d18;
+}
+
+.deck-slot-index {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffe448;
+  border: 2px solid #16243d;
+  font-weight: 900;
+}
+
+.deck-slot select {
+  flex: 1;
+  padding: 8px 10px;
+  border: 2px solid #16243d;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.deck-save {
+  padding: 10px 28px;
+  border: 3px solid #16243d;
+  border-radius: 10px;
+  background: #ffe448;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #16243d;
+}
+
+.deck-save:hover {
+  filter: brightness(1.05);
+}
+
+.deck-save-message {
+  margin: 0;
+  font-weight: 700;
+}

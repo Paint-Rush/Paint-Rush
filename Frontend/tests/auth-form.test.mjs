@@ -84,13 +84,13 @@ test('auth page renders the login layout first', async () => {
     const file = join(dir, 'auth-page.cjs');
     await writeFile(file, result.outputFiles[0].text);
     const { html } = (await import(pathToFileURL(file).href)).default;
-    assert.match(html, /aria-label="SIGN IN"/);
+    assert.match(html, /id="auth-title"[^>]*>로그인</);
     assert.equal(html.match(/<input/g).length, 2);
     assert.match(html, /id="username"/);
     assert.match(html, /id="password"[^>]*type="password"/);
     assert.doesNotMatch(html, /password-confirm/);
     assert.match(html, /class="auth-submit"[^>]*>로그인</);
-    assert.match(html, /계정이 없으신가요\?<button[^>]*>회원가입</);
+    assert.match(html, /class="auth-switch-button"[^>]*>회원가입</);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

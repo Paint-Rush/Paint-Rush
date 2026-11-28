@@ -16,6 +16,12 @@ body {
   min-width: 240px;
 }
 
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+}
+#root { min-height: 100svh; }
+
 button,
 input {
   font: inherit;

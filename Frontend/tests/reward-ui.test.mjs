@@ -23,7 +23,7 @@ async function loadRenderers() {
         const noop = () => {};
         const token = { access_token: 't', token_type: 'bearer' };
         export const panel = (state, celebrate) => renderToStaticMarkup(createElement(MatchRewardPanel, { state, celebrate }));
-        export const lobby = () => renderToStaticMarkup(createElement(LobbyPage, { token, onGame: noop, onLogout: noop, loadRank: () => new Promise(noop), loadWallet: () => new Promise(noop) }));
+        export const lobby = () => renderToStaticMarkup(createElement(LobbyPage, { token, onGame: noop, onLogout: noop, onRanking: noop, onDeck: noop, loadRank: () => new Promise(noop), loadWallet: () => new Promise(noop) }));
         export const result = (change) => renderToStaticMarkup(createElement(ResultPage, {
           session: { ...initialSession(), ...change },
           socket: { onEvent: () => noop, leaveRoom: () => true, retry: () => true },

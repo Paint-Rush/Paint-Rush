@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { submitAuthForm, type AuthToken } from '../services/auth';
+import * as sfx from '../game/sfx';
 import '../styles/auth.css';
 
 export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthToken) => void; onBack: () => void }) {
@@ -12,6 +13,7 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
   const isSubmitting = useRef(false);
 
   function changePage() {
+    sfx.uiToggle();
     setIsRegister(!isRegister);
     setUsername('');
     setPassword('');
@@ -43,11 +45,14 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
         setMessage('회원가입이 완료되었습니다. 비밀번호를 입력해 로그인해 주세요.');
         setPassword('');
         setPasswordConfirm('');
+        sfx.uiOpen();
       } else if (result.status === 'logged-in') {
         setPassword('');
+        sfx.matchFound();
         onLogin(result.token);
       } else {
         setMessage(result.message);
+        sfx.uiError();
       }
     } finally {
       isSubmitting.current = false;
@@ -57,13 +62,11 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
 
   return (
     <main className="auth-page">
-      <img className="auth-background" src="art/title-v1.png" alt="" width={1289} height={724} />
-      <button className="auth-back" type="button" disabled={isLoading} onClick={onBack}>← 처음으로</button>
+      <div className="auth-ink auth-ink-a" aria-hidden="true" />
+      <div className="auth-ink auth-ink-b" aria-hidden="true" />
+      <button className="auth-back" type="button" disabled={isLoading} onClick={() => { sfx.uiClick(); onBack(); }}>← 처음으로</button>
       <section className={isRegister ? 'auth-panel auth-panel-register' : 'auth-panel'} aria-labelledby="auth-title">
-        <h1 id="auth-title" className="auth-title" aria-label={isRegister ? 'SIGN UP' : 'SIGN IN'}>
-          <span aria-hidden="true">SIGN</span>
-          <span aria-hidden="true">{isRegister ? 'UP' : 'IN'}</span>
-        </h1>
+        <h1 id="auth-title" className="auth-title">{isRegister ? '회원가입' : '로그인'}</h1>
         <form className="auth-form" onSubmit={handleSubmit} onChange={() => setMessage('')} aria-busy={isLoading}>
           <label className="auth-label" htmlFor="username">아이디</label>
           <input
@@ -118,7 +121,6 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
             {isLoading ? (isRegister ? '가입 중…' : '로그인 중…') : (isRegister ? '회원가입' : '로그인')}
           </button>
           <p className="auth-switch">
-            {isRegister ? '계정이 있으신가요?' : '계정이 없으신가요?'}
             <button className="auth-switch-button" type="button" disabled={isLoading} onClick={changePage}>
               {isRegister ? '로그인' : '회원가입'}
             </button>

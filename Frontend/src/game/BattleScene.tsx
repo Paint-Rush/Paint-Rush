@@ -5,6 +5,7 @@ import { attackTargets, bombArea, bombHits, COLOR_BURST, gameShortcut, hearts, i
   ultimateArea as areaOfUltimate, ultimateCenter, ultimateChanges, ultimateRule, ultimateTargets, unpaintable, type Selection } from './roomView';
 import { cardName, type CardCatalog, type CardType } from '../services/cards';
 import combatArtwork from '../assets/figma/combat-storyboard.png';
+import { CardGlyph } from '../components/CardFace';
 import './game.css';
 import './battle.css';
 
@@ -153,13 +154,13 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
 
   return <main className="ingame-board battle-scene" aria-label="인게임">
     <img className="battle-artwork" src={combatArtwork} alt="" />
-    <header className="battle-timer"><span>{state.phase === 'deathmatch' ? '데스매치' : '서버 플레이'}</span><strong className={state.phase === 'deathmatch' ? 'deathmatch-time' : ''} aria-label={`남은 시간 ${formatTime(remainingMs)}`}>{formatTime(remainingMs)}</strong></header>
+    <header className="battle-timer">{state.phase === 'deathmatch' && <span>데스매치</span>}<strong className={state.phase === 'deathmatch' ? 'deathmatch-time' : ''} aria-label={`남은 시간 ${formatTime(remainingMs)}`}>{formatTime(remainingMs)}</strong></header>
     <section className="ingame-map-panel battle-map" aria-label="게임 맵">
       <GameCanvas ref={camera} blueprint state={state} selected={selected} onSelect={useAt} onCancel={clearCard}
         onHover={point => setAim(previous => previous?.x === point?.x && previous?.y === point?.y ? previous : point)}
         onViewChange={setViewport} previewTiles={aiming ? (ultimateRule(ultimateId)?.targeted ? ultimateRange : ultimateArea) : preview}
         previewPath={aiming ? ultimateArea : path} invalidTiles={aiming ? ultimateInvalid : invalid} impactTiles={aiming ? ultimateImpact : impact} />
-      <div className="battle-player-info"><span>{self.name} · <b data-testid="player-position">{self.position.x}, {self.position.y}</b></span><span>{selected ? `목적지 ${selected.x}, ${selected.y}` : '카드 호버 → 범위 확인 → 클릭 실행'}</span></div>
+      <div className="battle-player-info"><span>{self.name} · <b data-testid="player-position">{self.position.x}, {self.position.y}</b></span>{selected && <span>목적지 {selected.x}, {selected.y}</span>}</div>
       {activeId && !disabled && <div className="battle-card-hint" role="status">
         <strong>{cardName(activeId)}</strong>
         <span>{targetError || (isMove(activeId) ? '맵의 빨간 표시를 클릭해 실행 · Esc·우클릭·카드 재클릭 취소' : activeId === 'attack_bomb' ? `내 위치에서 3칸 이내의 중심 타일을 클릭 · 상대 타일 ${impact.length}칸 중립화 · Esc·우클릭 취소` : '상하좌우 인접 NORMAL 타일을 클릭 · Esc·우클릭 취소')}</span>
@@ -213,7 +214,7 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
         return <button key={`${index}-${id}`} data-card={id} className={`server-hand-card${available ? ' usable' : ''}${isActive ? ' active-card' : ''}`} aria-label={`${index + 1}번 손패 ${cardName(id)} 사용`} aria-pressed={isActive} disabled={!available} title={`${card?.type ?? id}${cost === null ? ' · 코스트 확인 필요' : ` · 코스트 ${cost}`}`} onClick={() => toggleCard(index, id)}>
           {isActive && <span className="card-selected-label" aria-hidden="true">선택됨</span>}
           <small>{card?.type ?? '—'}<span>{cost ?? '—'}</span></small>
-          <strong>{cardName(id)}</strong><b>{card ? ICONS[card.type] : '?'}</b>
+          <strong>{cardName(id)}</strong><span className="hand-card-art"><CardGlyph id={id} /></span>
           <em>{index + 1}</em>
         </button>;
       })}

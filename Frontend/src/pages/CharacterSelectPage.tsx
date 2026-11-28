@@ -1,17 +1,16 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AuthToken } from '../services/auth';
-import { arrangeCarousel, findCharacter, loadCharacterSelection, type PlayableCharacter } from '../services/characters';
+import { findCharacter, loadCharacterSelection, type PlayableCharacter } from '../services/characters';
 import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
+import { uiClick, uiOpen, uiToggle } from '../game/sfx';
 import '../styles/character-select.css';
 
-function area(x: number, y: number, width: number, height: number): CSSProperties {
-  return {
-    left: `${(x / 1672) * 100}%`,
-    top: `${(y / 941) * 100}%`,
-    width: `${(width / 1672) * 100}%`,
-    height: `${(height / 941) * 100}%`,
-  };
-}
+const COLOR_CLASS: Record<string, string> = {
+  character_01: 'is-blue',
+  character_02: 'is-red',
+  character_03: 'is-green',
+  character_04: 'is-yellow',
+};
 
 interface CharacterSelectPageProps {
   token: AuthToken;
@@ -43,121 +42,102 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
   }, [token, reloadCount]);
 
   const selected = characters ? findCharacter(characters, selectedId) : null;
-  const carousel = characters ? arrangeCarousel(characters, selected?.characterId ?? null) : [];
   const isConfirmed = confirmedCharacterId !== null;
   const canPlay = selected !== null && !isConfirmed;
   const illustration = selected ? CHARACTER_ILLUSTRATIONS[selected.characterId] : undefined;
-  const pending = error ? '?' : characters ? '-' : '…';
+  const colorClass = selected ? COLOR_CLASS[selected.characterId] ?? '' : '';
 
   function choose(characterId: string) {
     if (isConfirmed || !characters || !findCharacter(characters, characterId)) return;
+    if (characterId !== selectedId) uiToggle();
     setSelectedId(characterId);
   }
 
   function play() {
     if (!selected || isConfirmed || isPlaying.current || isLeaving.current) return;
     isPlaying.current = true;
+    uiOpen();
     onPlay(selected.characterId);
   }
 
   function goHome() {
     if (isLeaving.current) return;
     isLeaving.current = true;
+    uiClick();
     onHome();
   }
 
   const notice = isConfirmed
-    ? `${findCharacter(characters ?? [], confirmedCharacterId)?.name ?? confirmedCharacterId} 선택 완료 · 매칭 화면 준비 중입니다.`
+    ? `${findCharacter(characters ?? [], confirmedCharacterId)?.name ?? confirmedCharacterId} 선택 완료`
     : characters && characters.length === 0 ? '선택할 수 있는 캐릭터가 없습니다.' : '';
 
   return (
-    <main className="character-page">
-      <div className="character-art" style={{ '--sheet': 'url(storyboard/character-select.png)' } as CSSProperties}>
-        <img src="storyboard/character-select.png" alt="" width={1672} height={941} />
+    <main className={`character-page ${colorClass}`}>
+      <div className="char-ink char-ink-a" aria-hidden="true" />
+      <div className="char-ink char-ink-b" aria-hidden="true" />
 
-        <div className="character-mask" style={area(642, 62, 326, 640)} />
-        <div className="character-mask" style={area(502, 682, 616, 222)} />
+      <header className="char-topbar">
+        <button className="char-back" type="button" onClick={goHome}>← HOME</button>
+      </header>
 
-        <section className="character-patch character-profile-title" style={area(226, 146, 108, 40)} aria-hidden="true">캐릭터</section>
-        <dl className="character-patch character-profile" style={area(110, 256, 216, 136)} aria-label="선택한 캐릭터 정보" aria-live="polite">
-          <div>
-            <dt>이름</dt>
-            <dd title={selected?.name}>{selected ? selected.name : pending}</dd>
+      <div className="char-stage">
+        {error ? (
+          <div className="char-message" role="alert">
+            <span className="char-error" title={error}>{error}</span>
+            <button className="char-retry" type="button" onClick={() => setReloadCount(reloadCount + 1)}>다시 시도</button>
           </div>
-          <div>
-            <dt>ID</dt>
-            <dd title={selected?.characterId}>{selected ? selected.characterId : pending}</dd>
-          </div>
-          <div>
-            <dt>상태</dt>
-            <dd>{selected ? (isConfirmed ? '확정됨' : '선택 중') : pending}</dd>
-          </div>
-        </dl>
+        ) : selected ? (
+          illustration ? (
+            <img key={selected.characterId} className="char-portrait" src={illustration} alt={selected.name} />
+          ) : (
+            <div key={selected.characterId} className="char-placeholder">
+              <strong>{selected.name}</strong>
+            </div>
+          )
+        ) : (
+          <span className="char-loading" role="status">{characters ? '선택 가능한 캐릭터 없음' : '캐릭터 목록 불러오는 중…'}</span>
+        )}
+      </div>
 
-        <figure className="character-stage" style={area(652, 70, 306, 512)} aria-label="캐릭터 일러스트">
-          {selected ? (
-            illustration ? (
-              <img key={selected.characterId} className="character-illustration" src={illustration} alt={selected.name} />
-            ) : (
-              <div key={selected.characterId} className="character-placeholder">
-                <svg viewBox="0 0 120 150" aria-hidden="true">
-                  <circle cx="60" cy="42" r="26" />
-                  <path d="M14 146 C16 104 34 84 60 84 C86 84 104 104 106 146" />
-                </svg>
-                <strong>{selected.name}</strong>
-                <span>일러스트 준비 중</span>
-              </div>
-            )
-          ) : null}
-        </figure>
+      {selected && (
+        <section className="char-info" aria-live="polite">
+          <span className="char-name" title={selected.name}>{selected.name}</span>
+          <span className={`char-state ${isConfirmed ? 'is-locked' : ''}`}>{isConfirmed ? '확정됨' : '선택 중'}</span>
+        </section>
+      )}
 
-        <div className="character-carousel" role="radiogroup" aria-label="캐릭터">
-          {carousel.map(({ character, position }) => (
+      {selected && (
+        <section className="char-ultimate" aria-live="polite">
+          <span className="char-ultimate-label">궁극기</span>
+          <strong className="char-ultimate-name" title={selected.ultimateName}>{selected.ultimateName}</strong>
+        </section>
+      )}
+
+      <footer className="char-footer">
+        <div className="char-roster" role="radiogroup" aria-label="캐릭터 선택">
+          {(characters ?? []).map((character) => (
             <button
               key={character.characterId}
-              className={`character-card is-${position}`}
+              className={`char-chip ${COLOR_CLASS[character.characterId] ?? ''} ${character.characterId === selectedId ? 'is-selected' : ''}`}
               type="button"
               role="radio"
-              aria-checked={position === 'center'}
-              aria-hidden={position === 'hidden'}
+              aria-checked={character.characterId === selectedId}
               aria-label={character.name}
-              tabIndex={position === 'hidden' ? -1 : undefined}
-              style={area(668, 603, 280, 295)}
-              disabled={position === 'hidden' || isConfirmed}
+              disabled={isConfirmed}
               onClick={() => choose(character.characterId)}
             >
-              {CHARACTER_ILLUSTRATIONS[character.characterId] && <img className="character-card-portrait" src={CHARACTER_ILLUSTRATIONS[character.characterId]} alt="" />}<span className="character-card-name" title={character.name}>{character.name}</span>
+              {CHARACTER_ILLUSTRATIONS[character.characterId] && (
+                <img src={CHARACTER_ILLUSTRATIONS[character.characterId]} alt="" />
+              )}
             </button>
           ))}
-          {carousel.length > 0 ? null : (
-            <span className="character-card is-center is-empty" style={area(668, 603, 280, 295)}>
-              <span className="character-card-name">{pending}</span>
-            </span>
-          )}
         </div>
+        <button className="char-confirm" type="button" onClick={play} disabled={!canPlay}>
+          {isConfirmed ? '확정됨' : '선택 확정'}
+        </button>
+      </footer>
 
-        <section className="character-patch character-ultimate" style={area(1322, 446, 242, 64)} aria-label="궁극기" aria-live="polite">
-          {selected ? (
-            <>
-              <span className="character-ultimate-owner" title={selected.name}>{selected.name}</span>
-              <strong className="character-ultimate-name" title={selected.ultimateName}>{selected.ultimateName}</strong>
-              <span className="character-ultimate-id">{selected.ultimateId}</span>
-            </>
-          ) : error ? (
-            <div className="character-message" role="alert">
-              <span className="character-error" title={error}>{error}</span>
-              <button className="character-retry" type="button" onClick={() => setReloadCount(reloadCount + 1)}>다시 시도</button>
-            </div>
-          ) : (
-            <span className="character-message" role="status">{characters ? '선택 가능한 캐릭터 없음' : '캐릭터 목록 불러오는 중…'}</span>
-          )}
-        </section>
-
-        <p className="character-patch character-confirm-label" style={area(1141, 700, 106, 33)}>{isConfirmed ? '확정됨' : '선택 확정'}</p>
-        <button className="character-hit character-confirm" type="button" style={area(1132, 692, 125, 198)} onClick={play} disabled={!canPlay}>선택 확정</button>
-        <button className="character-hit" type="button" style={area(56, 813, 229, 80)} onClick={goHome}>HOME</button>
-      </div>
-      <p className="character-notice" role="status">{notice}</p>
+      <p className="char-notice" role="status">{notice}</p>
     </main>
   );
 }

@@ -1,0 +1,10 @@
+import {chromium} from 'playwright';import {pathToFileURL} from 'node:url';
+const browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:844,height:390}});const url=pathToFileURL(process.cwd()+'/design-screenshots/modern-ui-review.html').href;
+await page.goto(url+'?screen=auth');await page.getByRole('button',{name:'회원가입',exact:true}).click();await page.screenshot({path:'design-screenshots/modern-auth-register-short.png'});
+console.log('auth short',await page.locator('button,input').evaluateAll(es=>es.map(e=>({name:e.textContent||e.getAttribute('aria-label')||e.tagName,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom}))));
+await page.setViewportSize({width:1600,height:900});await page.goto(url+'?screen=deck');await page.waitForTimeout(500);await page.locator('[aria-label="디자인 검수 화면"]').evaluate(e=>e.remove());
+await page.getByRole('button',{name:'공격',exact:true}).click();console.log('click animation',await page.getByRole('button',{name:'공격',exact:true}).evaluate(e=>e.getAnimations().length));
+console.log('detail animation',await page.locator('.deck-detail-card').evaluate(e=>getComputedStyle(e).animationName));
+await page.goto(url+'?screen=game');await page.waitForTimeout(500);const card=page.locator('.server-hand-card').first();const before=await card.evaluate(e=>e.getBoundingClientRect().y);await card.hover();await page.waitForTimeout(400);console.log('hand hover lift',before-await card.evaluate(e=>e.getBoundingClientRect().y));
+await page.evaluate(()=>{document.querySelector('.battle-cost b').textContent='9'});await page.waitForTimeout(20);console.log('value animation',await page.locator('.battle-cost b').evaluate(e=>e.getAnimations().length));
+await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(80);console.log('reduced active',await page.locator('.battle-cost b').evaluate(e=>e.getAnimations().length));await browser.close();

@@ -178,9 +178,9 @@ test('game_finished moves to the finished phase without inventing a result', () 
 test('the result page shows the tally state until game_result arrives', () => {
   const html = render(finishedSession(null), exitSocket());
   assert.match(html, /class="result-page players-2"/);
-  assert.match(html, /경기 종료/);
+  assert.match(html, /aria-label="경기 결과"/);
   assert.match(html, /role="status">결과 집계 중</);
-  assert.match(html, /서버에서 경기 결과를 집계하고 있습니다/);
+  assert.match(html, /결과 집계 중…/);
   assert.equal(rowsOf(html).length, 2);
   assert.doesNotMatch(html, /WIN|LOSE|\d+위/);
   assert.match(html, /<button type="button" class="result-button is-back" disabled="">/);

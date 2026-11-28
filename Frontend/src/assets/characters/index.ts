@@ -1,4 +1,6 @@
 export const CHARACTER_ILLUSTRATIONS: Partial<Record<string, string>> = {
-  character_01: 'art/painter-blue-v1.png',
-  character_02: 'art/painter-red-v1.png',
+  character_01: 'art/character-blue-v2.png',
+  character_02: 'art/character-red-v2.png',
+  character_03: 'art/character-green-v2.png',
+  character_04: 'art/character-yellow-v2.png',
 };

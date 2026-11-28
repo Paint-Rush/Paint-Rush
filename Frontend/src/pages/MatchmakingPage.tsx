@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { MatchPhase, MatchPlayer, MatchSession } from '../types/game';
 import { readySecondsLeft } from '../services/gameSocket';
+import * as sfx from '../game/sfx';
 import '../styles/matchmaking.css';
 import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
 
@@ -18,7 +19,7 @@ const foundArea = area(1805, 1013);
 
 const QUEUE_LABELS: Partial<Record<MatchPhase, string>> = {
   idle: '매칭 준비 중',
-  connecting: '게임 서버에 연결 중',
+  connecting: '연결 중',
   authenticating: '로그인 확인 중',
   joining: '매칭 신청 중',
   waiting: '상대를 찾는 중',
@@ -72,30 +73,37 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
 
   const readyLeft = readySecondsLeft(session, now ?? clock);
   const canRetry = phase === 'error' && error?.code !== 'auth_failed';
+  const queueDetail = error?.message ?? (phase === 'waiting' && session.queue
+    ? `대기열 ${session.queue.waiting}명 · ${session.queue.matchSize}명이 모이면 시작` : '');
+
+  const previousPhase = useRef<MatchPhase | null>(null);
+  useEffect(() => {
+    if (previousPhase.current !== phase) {
+      if (phase === 'matched' && previousPhase.current !== 'matched') sfx.matchFound();
+      if (phase === 'started' && previousPhase.current !== 'started') sfx.gameStart();
+      previousPhase.current = phase;
+    }
+  }, [phase]);
 
   if (!inRoom) {
     return (
       <main className="match-page is-waiting" style={{ '--art-ratio': 1808 / 1018, '--art-base': 1808 } as CSSProperties}>
         <div className="match-art">
           <img src="art/city-v1.png" alt="" width={1808} height={1018} />
+          <div className="match-ink match-ink-a" aria-hidden="true" />
+          <div className="match-ink match-ink-b" aria-hidden="true" />
           <span className="match-dots" style={waitingArea(984, 806, 66, 38)} aria-hidden="true">
             {phase === 'waiting' || phase === 'joining' ? <><i /><i /><i /></> : null}
           </span>
           <section className="match-card match-queue" style={waitingArea(1086, 748, 520, 168)} aria-live="polite">
             <p className="match-title" role="status">{QUEUE_LABELS[phase] ?? '매칭 준비 중'}</p>
-            <p className={error ? 'match-detail is-error' : 'match-detail'}>
-              {error
-                ? error.message
-                : phase === 'waiting' && session.queue
-                  ? `대기열 ${session.queue.waiting}명 · ${session.queue.matchSize}명이 모이면 시작`
-                  : session.connected ? '서버 연결됨' : '서버 연결 대기'}
-            </p>
+            {queueDetail && <p className={error ? 'match-detail is-error' : 'match-detail'}>{queueDetail}</p>}
             <div className="match-actions">
               {phase === 'waiting' || phase === 'cancelling' || phase === 'joining' ? (
-                <button type="button" onClick={onCancel} disabled={phase !== 'waiting'}>{phase === 'cancelling' ? '취소 중…' : '매칭 취소'}</button>
+                <button type="button" onClick={() => { sfx.uiToggle(); onCancel(); }} disabled={phase !== 'waiting'}>{phase === 'cancelling' ? '취소 중…' : '매칭 취소'}</button>
               ) : null}
-              {canRetry ? <button type="button" onClick={onRetry}>다시 시도</button> : null}
-              {phase === 'error' || phase === 'cancelled' || phase === 'idle' ? <button type="button" onClick={onBack}>캐릭터 선택으로</button> : null}
+              {canRetry ? <button type="button" onClick={() => { sfx.uiClick(); onRetry(); }}>다시 시도</button> : null}
+              {phase === 'error' || phase === 'cancelled' || phase === 'idle' ? <button type="button" onClick={() => { sfx.uiClick(); onBack(); }}>캐릭터 선택으로</button> : null}
             </div>
           </section>
         </div>
@@ -106,15 +114,17 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
   const status = phase === 'error'
     ? { title: '연결 끊김', detail: error?.message ?? '' }
     : phase === 'finished'
-      ? { title: '경기 종료', detail: '이전 경기가 끝났습니다. 정리한 뒤 다시 매칭할 수 있습니다.' }
+      ? { title: '경기 종료', detail: '' }
       : phase === 'started'
-        ? { title: '경기 시작!', detail: '인게임 화면 준비 중입니다. 서버 연결은 유지됩니다.' }
-        : { title: '매칭 완료', detail: '서버가 경기 준비 시간을 보내고 있습니다.' };
+        ? { title: '경기 시작!', detail: '' }
+        : { title: '매칭 완료', detail: '' };
 
   return (
     <main className="match-page is-found" style={{ '--art-ratio': 1805 / 1013, '--art-base': 1805 } as CSSProperties}>
       <div className="match-art">
         <img src="art/city-v1.png" alt="" width={1805} height={1013} />
+        <div className="match-ink match-ink-a" aria-hidden="true" />
+        <div className="match-ink match-ink-b" aria-hidden="true" />
         {PLAYER_SLOTS.map((slot, index) => {
           const player = session.players[index];
           if (!player) return slot.veil?.map((box, part) => <div key={`${index}-${part}`} className="match-veil" style={box} />) ?? null;
@@ -126,15 +136,14 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
         })}
         <section className="match-ready" style={foundArea(566, 344, 180, 154)} aria-live="polite">
           <span className="match-ready-label">{phase === 'started' ? 'START' : phase === 'finished' ? 'END' : 'READY'}</span>
-          <strong className="match-ready-count" role="timer">
+          <strong key={readyLeft ?? phase} className="match-ready-count" role="timer">
             {phase === 'started' ? 'GO' : phase === 'ready' || phase === 'matched' ? (readyLeft === null ? '…' : `${readyLeft}`) : '-'}
           </strong>
           <span className="match-ready-unit">{phase === 'ready' && readyLeft !== null ? '초 후 시작' : ''}</span>
         </section>
         <section className="match-card match-status" style={foundArea(600, 812, 606, 150)}>
           <p className="match-title" role="status">{status.title}</p>
-          <p className={phase === 'error' ? 'match-detail is-error' : 'match-detail'}>{status.detail}</p>
-          <p className="match-room" title={session.roomId ?? ''}>방 {session.roomId ? session.roomId.slice(0, 8) : '-'} · {session.connected ? '연결 유지 중' : '연결 끊김'}</p>
+          {status.detail && <p className={phase === 'error' ? 'match-detail is-error' : 'match-detail'}>{status.detail}</p>}
           <div className="match-actions">
             {canRetry ? <button type="button" onClick={onRetry}>다시 연결</button> : null}
             {phase === 'finished' ? <button type="button" onClick={onLeaveRoom}>경기 정리</button> : null}

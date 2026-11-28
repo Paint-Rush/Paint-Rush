@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-28",
+  "generator": "built-in image_gen",
+  "source": "../main-screen-v4.png",
+  "approach": "Reconstructed background + four alpha character cutouts; five background render planes: sky/city/arena and paired upper/lower lens paint masks. SVG liquid frame is an independent decorative overlay. Original scene is the fallback.",
+  "prompts": {
+    "background": "Create a CLEAN BACKGROUND PLATE for animation from this exact illustration. Remove ALL FOUR characters completely, including Red's sword/cape, Blue's outfit and boots, Yellow's body/hat/ribbons, Green's shield/mallet/body, and all character shadows and airborne attack paint attached to them. Remove foreground paint on the camera lens. Reconstruct the hidden arena and skyline plausibly. KEEP the exact original 16:9 full-canvas framing, horizon height, rectilinear camera, peach/lavender twilight sky, grayscale city rooftops, cover blocks and four-color contested paint FLOOR. Do not change viewpoint, ground plane or existing background composition. Fill revealed areas with the tiled floor and matching paint territory. Preserve anime cel illustration style. No characters, people, silhouettes, weapons, logos, lettering or UI anywhere. Opaque full-color background, no transparency. This plate will sit underneath character cutouts at their original positions.",
+    "red": "Extract ONLY the RED male swordsman from this exact image as an isolated transparent animation layer. Keep the ORIGINAL FULL 16:9 CANVAS, original pixel positions, original scale and original cropping. The Red swordsman occupies the lower left, his cloak reaches off the left edge and his leg is cropped at the bottom; leave them cropped exactly that way. Keep his entire red cape, red hair, face, two hands, black-white robe, trousers, visible boots and red greatsword including attached red liquid sword trail. Preserve the pose, facial features, outfit and fine anime cel linework exactly. REMOVE all other three characters, all floor, buildings, sky, shadows, lens-edge paint and unrelated paint splashes; replace everything outside this one character and his sword with TRUE ALPHA TRANSPARENCY. Do not center, enlarge or relocate the character, do not complete missing body parts, do not invent a new pose. Transparent empty area on right and top is essential for registering this layer over its original background. Output a full landscape transparent PNG, aspect 1671:941. No text, grid or outline added.",
+    "blue": "Extract ONLY the BLUE female character in the LOWER RIGHT of this exact illustration as an isolated animation layer on true alpha transparency. Preserve the ORIGINAL FULL 16:9 CANVAS (1671:941 ratio) and the character's exact original size, position, pose and bottom/right-edge cropping. Keep her navy/cyan bob, miniature hat, face looking over shoulder, white wide sleeves, hands, navy/gold outfit, cyan coat tails and tassels, bent legs and visible boots. Keep only the small blue liquid splash directly below her outstretched lower hand. Remove Yellow, Green, Red and all weapons, all floor, sky, buildings, shadows and lens-edge paint, replacing them with FULL TRANSPARENCY. Do not center, resize or relocate the character; empty transparent top and left canvas is essential for layer registration. Preserve exact costume and fine anime cel linework. Do not extend the boot cropped at bottom. Do not draw a different woman or standing reference pose. Output one full landscape transparent PNG, no text, checkerboard, outlines or backdrop.",
+    "yellow": "Produce an isolated transparent cutout of ONLY the YELLOW blonde woman at upper left of the attached original Paint Rush illustration. Keep her exact original full-canvas position, scale, pose and design on the SAME 16:9 full landscape canvas. Her straw hat and wavy hair remain near the top-left; her boots remain near original x=10%,y=43%; the entire right half and lower half are empty transparent pixels. Keep her straw hat, blonde curls, face, extended hands, offshoulder yellow/white floral dress, long ribbons, bare lower legs, white socks and brown boots, and a few yellow droplets next to her outstretched right hand. Remove all background, sky, city, floor, shadows, all other people, and lens paint framing. EVERY pixel not belonging to this character or selected nearby yellow droplets must have alpha=0. No fog, shadows, glow, haze, tinted transparent rectangles or background gradients. Preserve exact anime cel linework and original pose, without relocating, recentering or enlarging her. Output full 1671:941 aspect transparent PNG, no new text or outline."
+  },
+  "backgroundPlanes": [
+    {
+      "id": "sky",
+      "weight": 0.08,
+      "seconds": 22,
+      "drift": 0.6
+    },
+    {
+      "id": "city",
+      "weight": 0.3,
+      "seconds": 18,
+      "drift": 0.38
+    },
+    {
+      "id": "arena",
+      "weight": 0.7,
+      "seconds": 16,
+      "drift": 0.24
+    },
+    {
+      "id": "lens-upper",
+      "weight": 1.25,
+      "seconds": 12,
+      "drift": 0.8
+    },
+    {
+      "id": "lens-lower",
+      "weight": 2,
+      "seconds": 10,
+      "drift": 1
+    }
+  ],
+  "characters": [
+    {
+      "id": "yellow",
+      "weight": 0.55,
+      "seconds": 5.8,
+      "drift": 1.5,
+      "scale": 0.86
+    },
+    {
+      "id": "green",
+      "weight": 0.85,
+      "seconds": 7.1,
+      "drift": 0.4,
+      "scale": 1.1
+    },
+    {
+      "id": "red",
+      "weight": 1.3,
+      "seconds": 6.4,
+      "drift": 0.65,
+      "scale": 1.1
+    },
+    {
+      "id": "blue",
+      "weight": 1.65,
+      "seconds": 5.3,
+      "drift": 0.85,
+      "scale": 1.12
+    }
+  ],
+  "limitations": "Character motion is whole-cutout translation and rotation (2.5D live illustration), not hand-drawn skeletal animation or new combat frames. Inpainting/extraction can slightly change pixels; original preserved.",
+  "revision": "2026-11-28: stronger idle drift and light changes; five depth planes; enlarged characters; extended ambient backdrop; morphing SVG liquid perimeter.",
+  "liquidFrame": {
+    "source": "User storyboard 2026-11-28",
+    "rendering": "Procedural SVG cubic contours, travelling multi-frequency waves, merged/detached droplets, gravity-oriented stretching drips, transparent underwash and union-contour green rim",
+    "colors": [
+      "#19bac5",
+      "#48b8bf",
+      "#8bd663"
+    ],
+    "fpsCap": 30,
+    "reducedMotion": "static contour",
+    "pause": "No user-facing toggle; respects reduced-motion and document visibility",
+    "limitations": "Stylized viscous motion, not a physical fluid solver"
+  },
+  "uiCleanup": "2026-11-28: removed motion toggle; animation continues automatically; OS reduced-motion retained"
+}

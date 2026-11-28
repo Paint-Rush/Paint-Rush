@@ -4,6 +4,7 @@ import { GameSocket, gameSocketUrl, type SocketLike } from './services/gameSocke
 import StartPage from './pages/StartPage';
 import AuthPage from './pages/AuthPage';
 import LobbyPage from './pages/LobbyPage';
+import DeckPage from './pages/DeckPage';
 import CharacterSelectPage from './pages/CharacterSelectPage';
 import MatchmakingPage from './pages/MatchmakingPage';
 import GamePage from './pages/GamePage';
@@ -15,6 +16,7 @@ export default function App() {
   const [isStarted, setIsStarted] = useState(false);
   const [isSelectingCharacter, setIsSelectingCharacter] = useState(false);
   const [isRanking, setIsRanking] = useState(false);
+  const [isEditingDeck, setIsEditingDeck] = useState(false);
   const [matchCharacterId, setMatchCharacterId] = useState<string | null>(null);
   const [gameSocket] = useState(() => new GameSocket((url) => new WebSocket(url) as unknown as SocketLike, gameSocketUrl(window.location)));
   const match = useSyncExternalStore(gameSocket.subscribe, gameSocket.getState);
@@ -85,11 +87,14 @@ export default function App() {
 
   if (isRanking) return <RankingPage token={token} onBack={() => setIsRanking(false)} />;
 
+  if (isEditingDeck) return <DeckPage token={token} onBack={() => setIsEditingDeck(false)} />;
+
   return (
     <LobbyPage
       token={token}
       onGame={() => setIsSelectingCharacter(true)}
       onRanking={() => setIsRanking(true)}
+      onDeck={() => setIsEditingDeck(true)}
       onLogout={() => { gameSocket.close(); goLobby(); setIsRanking(false); setToken(null); }}
     />
   );

@@ -1,4 +1,5 @@
 export type CardType = 'MOVE' | 'ATTACK';
+export const DECK_SIZE = 6;
 
 export interface ServerCard {
   cardId: string;
