@@ -3,12 +3,13 @@ from collections import Counter
 from datetime import timedelta
 
 import pytest
+
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app import matchmaking, profiles
+from app import matchmaking, profiles, websocket
 from app.database import SessionLocal
 from app.game_room import DEFAULT_CHARACTER_ID, RoomStatus, get_player_room
 from app.main import app
@@ -370,17 +371,21 @@ def test_profile_change_keeps_running_game(client, users, now):
         room = get_player_room(users[0])
         now[0] = 10
         assert wait_until(lambda: room.status is RoomStatus.PLAYING)
+        player = room.players[users[0]]
+        with websocket.state_lock:
+            player.ultimate_charge = 100
         ws1.send_json({"type": "ultimate_use"})
         assert receive_until(ws1, "ultimate_activated")["ultimate_id"] == "ultimate_01"
-        player = room.players[users[0]]
         before = player.character_id, list(player.deck), list(player.hand), list(player.draw_queue), player.ultimate_used
         assert patch(client, users[0], {"display_name": "Mid", "preferred_character_id": "character_02"}).status_code == 200
-        assert put(client, users[0], BOMBS).status_code == 200
+        updated_deck = ["move_dash", "move_jump", "attack_bomb", "attack_bomb", "attack_slash", "attack_cross_ink"]
+        assert updated_deck != CUSTOM
+        assert put(client, users[0], updated_deck).status_code == 200
         after = player.character_id, list(player.deck), list(player.hand), list(player.draw_queue), player.ultimate_used
         assert after == before
         assert all_cards(player) == Counter(CUSTOM)
         ws1.send_json({"type": "ultimate_use"})
-        assert receive_until(ws1, "error")["code"] == "ultimate_already_used"
+        assert receive_until(ws1, "error")["code"] == "ultimate_not_charged"
 
 
 @pytest.mark.usefixtures("immediate_matchmaking")

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app import game_engine, game_room, websocket
 from app.database import Base, SessionLocal, engine
-from app.game_engine import advance, charge_at, spend_cost, start, timer_state
+from app.game_engine import DEATHMATCH_COST_INTERVAL, advance, charge_at, spend_cost, start, timer_state
 from app.game_room import MAX_COST, START_COST, RoomStatus, create_room, get_player_room, remove_room
 from app.main import app
 from app.models import User
@@ -70,7 +70,7 @@ def test_playing_to_deathmatch():
     events = advance(room, 250)
     assert room.status is RoomStatus.DEATHMATCH
     assert events == [
-        (None, {"type": "deathmatch_started", "remaining_seconds": 60, "cost_interval": 0.45}),
+        (None, {"type": "deathmatch_started", "remaining_seconds": 60, "cost_interval": DEATHMATCH_COST_INTERVAL}),
         (None, {"type": "game_tick", "status": "DEATHMATCH", "remaining_seconds": 60}),
     ]
 
@@ -239,10 +239,10 @@ def now(monkeypatch):
 def test_timer_survives_failure_in_other_room(now, monkeypatch):
     original = game_engine.advance
 
-    def broken(room, t):
+    def broken(room, t, map_data=None):
         if room.player_order[0] == 1:
             raise RuntimeError("boom")
-        return original(room, t)
+        return original(room, t, map_data)
 
     monkeypatch.setattr(game_engine, "advance", broken)
 
@@ -351,9 +351,9 @@ def test_game_events(client, users, now):
 
         now[0] = 250
         for ws in (ws1, ws2):
-            assert ws.receive_json() == {"type": "deathmatch_started", "remaining_seconds": 60, "cost_interval": 0.45}
+            assert ws.receive_json() == {"type": "deathmatch_started", "remaining_seconds": 60, "cost_interval": DEATHMATCH_COST_INTERVAL}
             assert ws.receive_json()["type"] == "cost_updated"
-            assert ws.receive_json() == {"type": "game_tick", "status": "DEATHMATCH", "remaining_seconds": 60}
+            assert receive_until(ws, "game_tick") == {"type": "game_tick", "status": "DEATHMATCH", "remaining_seconds": 60}
 
         now[0] = 310
         for ws in (ws1, ws2):
@@ -387,7 +387,7 @@ def test_room_state_and_reconnect(client, users, now):
         assert wait_until(lambda: room.status is RoomStatus.PLAYING)
         with websocket.state_lock:
             room.players[users[0]].cost = 2
-        now[0] = 15.86
+        now[0] = 15 + game_engine.COST_INTERVAL
         assert wait_until(lambda: room.players[users[0]].cost == 3)
 
         with client.websocket_connect(WS_URL) as ws1:

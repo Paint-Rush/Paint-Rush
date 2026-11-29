@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from app import event_log, websocket
-from app.game_engine import advance, start
+from app.game_engine import COST_INTERVAL, DEATHMATCH_COST_INTERVAL, advance, start
 from app.game_room import create_room, get_player_room
 from app.maps import create_default_map
 from app.painting import paint_tile
@@ -186,10 +186,10 @@ def test_full_match_log(client, users, now):
             receive_until(ws_a, "hand_updated")
             ws_a.send_json({"type": "card_use", "hand_index": 9})
             receive_until(ws_a, "error")
-            now[0] = 10.86
+            now[0] = 10 + COST_INTERVAL
             receive_until(ws_a, "cost_updated")
             with websocket.state_lock:
-                paint_tile(room, a, 5, 5, create_default_map(), 10.86)
+                paint_tile(room, a, 5, 5, create_default_map(), now[0])
             now[0] = 250
             receive_until(ws_a, "deathmatch_started")
         receive_until(ws_b, "player_disconnected")
@@ -236,7 +236,7 @@ def test_full_match_log(client, users, now):
     assert by_type["game_ready"] == {"remaining_seconds": 10}
     assert by_type["game_started"]["duration_seconds"] == 300
     assert datetime.fromisoformat(by_type["game_started"]["started_at"]) == room.started_at
-    assert by_type["deathmatch_started"] == {"remaining_seconds": 60, "cost_interval": 0.45}
+    assert by_type["deathmatch_started"] == {"remaining_seconds": 60, "cost_interval": DEATHMATCH_COST_INTERVAL}
     assert by_type["game_finished"] == {}
     assert by_type["game_result"] == {"winner_id": room.result["winner_id"], "results": room.result["results"]}
     assert by_type["card_used"] == {
