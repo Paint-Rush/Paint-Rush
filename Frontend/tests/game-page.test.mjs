@@ -132,7 +132,7 @@ test('renders the PixiJS board host, HUD, cost, hand and next card from the shar
   assert.match(html, /aria-label="1번 손패 DASH 사용"/);
   assert.match(html, /aria-label="2번 손패 BOMB 사용"[^>]*disabled/);
   assert.doesNotMatch(html, /aria-label="1번 손패 DASH 사용"[^>]*disabled/);
-  assert.match(html, /다음 카드<\/span><div data-card-type="ATTACK"><b>✸<\/b><strong>SLASH<\/strong><small>3<\/small>/);
+  assert.match(html, /다음 카드<\/span><div data-card-type="ATTACK"><b>✸<\/b><strong>SLASH<\/strong><small aria-label="필요 코스트 3">3<\/small>/);
   assert.match(html, /페인터 · <b data-testid="player-position">0, 0<\/b>/);
   assert.doesNotMatch(html, /CRISS CROSS|SWASTIKA|THE LINE/);
   assert.deepEqual(socket.calls, []);

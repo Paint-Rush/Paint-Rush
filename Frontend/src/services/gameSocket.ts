@@ -1,3 +1,4 @@
+import type { QueueMode } from '../types/game';
 import type {RoomColorizer} from "../types/game";
 import type { MatchPhase, MatchPlayer, MatchSession, Point, RoomPlayer, RoomSnapshot, RoomStatus, ServerMessage } from '../types/game';
 import { readRankSettlement } from './rank.ts';
@@ -207,6 +208,7 @@ export class GameSocket {
   private token: string | null = null;
   private wantsQueue = false;
   private resuming = false;
+  private queueMode: QueueMode | undefined;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<() => void>();
   private eventListeners = new Set<(message: ServerMessage) => void>();
@@ -233,15 +235,17 @@ export class GameSocket {
     return () => { this.eventListeners.delete(listener); };
   }
 
-  start(token: string, characterId: string): boolean {
+  start(token: string, characterId: string, mode?: QueueMode): boolean {
     if (this.resuming && this.socket !== null && this.token === token && characterId) {
       this.resuming = false;
       this.wantsQueue = true;
+      this.queueMode = mode;
       this.update({ characterId });
       return true;
     }
     if (ACTIVE_PHASES.includes(this.state.phase) || !token || !characterId) return false;
     this.token = token;
+    this.queueMode = mode;
     this.wantsQueue = true;
     this.resuming = false;
     const reusable = this.isOpen() && this.socketToken === token && this.state.userId !== null;
@@ -413,7 +417,7 @@ export class GameSocket {
   }
 
   private join(): void {
-    if (!this.state.characterId || !this.send({ type: 'queue_join', character_id: this.state.characterId })) return;
+    if (!this.state.characterId || !this.send({ type: 'queue_join', character_id: this.state.characterId, mode: this.queueMode })) return;
     this.update({ phase: 'joining', queue: null });
   }
 

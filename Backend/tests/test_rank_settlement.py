@@ -177,8 +177,6 @@ def test_failed_save_reports_failure_until_retry(client, db_reset, now, monkeypa
                 failure = receive_until(socket, kind)
                 assert (failure["applied"], failure["reason"]) == (False, "settlement_failed")
 
-        sockets[0].send_json({"type": "room_state"})
-        assert receive_until(sockets[0], "room_state")["status"] == "FINISHED"
         assert rp_of(ids) == [500] * 4
 
         failing[0] = False

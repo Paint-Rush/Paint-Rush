@@ -1,3 +1,4 @@
+import type { QueueMode } from './types/game';
 import { hubRequest } from './services/hub';
 import SceneAudio from './components/SceneAudio';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -60,10 +61,10 @@ export default function App() {
     setMatchCharacterId(null);
   }
 
-  function startMatch(characterId: string) {
+  function startMatch(characterId: string, mode: QueueMode) {
     if (!token) return;
     setMatchCharacterId(characterId);
-    gameSocket.start(token.access_token, characterId);
+    gameSocket.start(token.access_token, characterId, mode);
   }
 
   async function startSolo(characterId: string) {

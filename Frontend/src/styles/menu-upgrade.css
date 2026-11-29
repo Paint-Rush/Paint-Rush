@@ -374,3 +374,11 @@ html[data-motion=reduced] .auth-gameplay { display: none; }
 }
 .result-page .result-stage > .result-paint { position: absolute; inset: 0; opacity: .8; z-index: 0; }
 .result-page .result-row.is-winner .result-bar { border-color: var(--winner-ink); box-shadow: inset 3px 0 var(--winner-ink); }
+
+.character-page .char-play-modes { flex-wrap: wrap; }
+.character-page .char-play-modes .char-confirm,
+.character-page .char-play-modes .char-solo {
+  flex: 1 1 110px;
+  min-width: 0;
+  font-size: clamp(14px, 1.6vw, 24px);
+}

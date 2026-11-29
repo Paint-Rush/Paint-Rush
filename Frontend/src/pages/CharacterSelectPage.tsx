@@ -1,3 +1,4 @@
+import type { QueueMode } from '../types/game';
 import UltimateDetails from '../components/UltimateDetails';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
@@ -17,7 +18,7 @@ interface CharacterSelectPageProps {
   token: AuthToken;
   confirmedCharacterId: string | null;
   onHome: () => void;
-  onPlay: (characterId: string) => void;
+  onPlay: (characterId: string, mode: QueueMode) => void;
   onSolo?: (characterId: string) => Promise<void>;
 }
 
@@ -68,11 +69,11 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
     setSelectedId(characterId);
   }
 
-  function play() {
+  function play(mode: QueueMode) {
     if (!selected || isConfirmed || isPlaying.current || isLeaving.current) return;
     isPlaying.current = true;
     uiOpen();
-    onPlay(selected.characterId);
+    onPlay(selected.characterId, mode);
   }
 
   async function playSolo() {
@@ -188,9 +189,8 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
           {onSolo && <button className="char-solo" type="button" onClick={playSolo} disabled={!canPlay || soloPending}>
             {soloPending ? 'AI 준비 중…' : '솔로 플레이'}
           </button>}
-          <button className="char-confirm" type="button" onClick={play} disabled={!canPlay || soloPending}>
-            {isConfirmed ? '확정됨' : '온라인 매칭'}
-          </button>
+          <button className="char-confirm" type="button" onClick={() => play('casual')} disabled={!canPlay || soloPending}>2인 일반전</button>
+          <button className="char-confirm" type="button" onClick={() => play('ranked')} disabled={!canPlay || soloPending}>4인 랭크전</button>
         </div>
       </footer>
 

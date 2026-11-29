@@ -801,7 +801,7 @@
     "card_id": "attack_diamond_pierce",
     "type": "ATTACK",
     "name": "분쇄석",
-    "cost": 9,
+    "cost": 10,
     "range": 1,
     "shape": "diamond",
     "offsets": [
@@ -867,7 +867,7 @@
     "card_id": "attack_square_ink",
     "type": "ATTACK",
     "name": "구획 인쇄",
-    "cost": 5,
+    "cost": 6,
     "range": 2,
     "shape": "square",
     "offsets": [
@@ -1017,7 +1017,7 @@
     "card_id": "attack_square_pierce",
     "type": "ATTACK",
     "name": "압착기",
-    "cost": 7,
+    "cost": 8,
     "range": 1,
     "shape": "square",
     "offsets": [
@@ -1761,7 +1761,7 @@
     "card_id": "attack_checker_pierce",
     "type": "ATTACK",
     "name": "엇박 격발",
-    "cost": 9,
+    "cost": 10,
     "range": 1,
     "shape": "checker",
     "offsets": [
@@ -2131,7 +2131,7 @@
     "card_id": "attack_fan_ink",
     "type": "ATTACK",
     "name": "펼친 부채",
-    "cost": 5,
+    "cost": 6,
     "range": 2,
     "shape": "fan",
     "offsets": [
@@ -2281,7 +2281,7 @@
     "card_id": "attack_fan_pierce",
     "type": "ATTACK",
     "name": "장막 찢기",
-    "cost": 7,
+    "cost": 8,
     "range": 1,
     "shape": "fan",
     "offsets": [
@@ -3185,7 +3185,7 @@
     "card_id": "attack_ladder_pierce",
     "type": "ATTACK",
     "name": "빗장",
-    "cost": 9,
+    "cost": 10,
     "range": 1,
     "shape": "ladder",
     "offsets": [
@@ -3413,7 +3413,7 @@
     "card_id": "attack_rails_pierce",
     "type": "ATTACK",
     "name": "레일 커터",
-    "cost": 8,
+    "cost": 9,
     "range": 1,
     "shape": "rails",
     "offsets": [
@@ -3467,7 +3467,7 @@
     "card_id": "attack_halo_ink",
     "type": "ATTACK",
     "name": "왕관 고리",
-    "cost": 6,
+    "cost": 7,
     "range": 2,
     "shape": "halo",
     "offsets": [
@@ -3653,7 +3653,7 @@
     "card_id": "attack_halo_pierce",
     "type": "ATTACK",
     "name": "금환 압쇄",
-    "cost": 8,
+    "cost": 9,
     "range": 1,
     "shape": "halo",
     "offsets": [
@@ -4043,7 +4043,7 @@
     "card_id": "attack_corners_ink",
     "type": "ATTACK",
     "name": "모서리 낙서",
-    "cost": 6,
+    "cost": 7,
     "range": 2,
     "shape": "corners",
     "offsets": [
@@ -4229,7 +4229,7 @@
     "card_id": "attack_corners_pierce",
     "type": "ATTACK",
     "name": "코너 크러시",
-    "cost": 8,
+    "cost": 9,
     "range": 1,
     "shape": "corners",
     "offsets": [
@@ -4489,7 +4489,7 @@
     "card_id": "attack_hourglass_pierce",
     "type": "ATTACK",
     "name": "자정 압박",
-    "cost": 9,
+    "cost": 10,
     "range": 1,
     "shape": "hourglass",
     "offsets": [

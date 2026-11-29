@@ -25,21 +25,30 @@ def test_knockout_credit_is_capped_and_applied_once():
     assert attacker.ultimate_charge == 90
 
 
-def test_two_colorizers_never_spawn_on_one_tile_and_defeat_credits_killer():
+def test_colorizer_spawns_every_90_seconds_only_if_none_survives():
     room = room_at()
     data = grid()
-    first = colorizer._spawn(room, data, 60)[0][1]
-    second = colorizer._spawn(room, data, 120)[0][1]
-    assert first["npc_id"] != second["npc_id"]
-    assert (first["x"], first["y"]) != (second["x"], second["y"])
-    assert colorizer._spawn(room, data, 180) == []
+    start = room.ready_at + colorizer.game_engine.READY_SECONDS
+
+    assert colorizer.step(room, data, start + 89.9) == []
+    first = colorizer.step(room, data, start + 90)[0][1]
     npc = room.colorizers[first["npc_id"]]
-    assert colorizer.hit_colorizer(room, 1, [npc.position], 10, 5) == []
-    npc.activated = True
+    assert colorizer.hit_colorizer(room, 1, [npc.position], start + 90, 5) == []
+
+    colorizer.step(room, data, start + 93)
+    events = colorizer.step(room, data, start + 180)
+    assert not any(message["type"] == "npc_spawned" for _, message in events)
+    assert list(room.colorizers) == [first["npc_id"]]
+
     room.players[1].ultimate_charge = 80
-    defeat = colorizer.hit_colorizer(room, 1, [npc.position], 10, 5)[-1]
+    defeat = colorizer.hit_colorizer(room, 1, [npc.position], start + 181, 5)[-1]
     assert defeat["attacker_ultimate_charge"] == 100
     assert not room.players[1].ultimate_used
+    assert not room.colorizers
+    assert colorizer.step(room, data, start + 269.9) == []
+    second = next(msg for _, msg in colorizer.step(room, data, start + 270)
+                  if msg["type"] == "npc_spawned")
+    assert second["npc_id"] != first["npc_id"]
     assert list(room.colorizers) == [second["npc_id"]]
 
 

@@ -3,6 +3,8 @@ import type { RewardSettlementState } from '../services/reward';
 
 export type RoomStatus = 'READY' | 'PLAYING' | 'DEATHMATCH' | 'FINISHED';
 
+export type QueueMode = 'casual' | 'ranked';
+
 export type MatchPhase =
   | 'idle'
   | 'connecting'

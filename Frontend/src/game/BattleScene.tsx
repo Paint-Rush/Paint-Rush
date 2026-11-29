@@ -154,8 +154,8 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
   useEffect(() => {
     const editable = (event: KeyboardEvent) => event.target instanceof Element && !!event.target.closest('input, textarea, select, [contenteditable="true"]');
     const press = (event: KeyboardEvent) => {
-      if (event.code === 'Space' && !editable(event)) event.preventDefault();
-      const shortcut = gameShortcut(event, editable(event));
+      const focusedButton = event.target instanceof Element ? event.target.closest('button') : null;
+      const shortcut = gameShortcut(event, editable(event) || (event.key === 'Enter' && !!focusedButton && !focusedButton.matches('.server-hand-card[aria-pressed=true], .battle-ultimate[aria-pressed=true]')));
       if (!shortcut || shortcut.type === 'recenter') return;
       const { toggleCard: toggle, toggleUltimate: toggleSpecial, useAt: use, fireUltimate: fire, hand, hasCard, aiming: special } = keys.current;
       if (shortcut.type === 'ultimate') {
@@ -166,6 +166,7 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
         if (hand[shortcut.index] !== undefined) toggle(shortcut.index, hand[shortcut.index]);
         return;
       }
+      event.preventDefault();
       if (special) {
         fire(camera.current?.pointer() ?? null);
         return;
@@ -173,10 +174,8 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
       const point = hasCard ? camera.current?.pointer() : null;
       if (point) use(point);
     };
-    const release = (event: KeyboardEvent) => { if (event.code === 'Space' && !editable(event)) event.preventDefault(); };
     window.addEventListener('keydown', press);
-    window.addEventListener('keyup', release);
-    return () => { window.removeEventListener('keydown', press); window.removeEventListener('keyup', release); };
+    return () => { window.removeEventListener('keydown', press); };
   }, []);
   const selection: Selection = aiming ? 'ultimate' : activeId && active ? active : null;
   function applySelection(next: Selection) {
@@ -197,7 +196,7 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
     if (!aiming) return;
     if (ultimateShape !== 'beam') { onUseUltimate(); clearCard(); return; }
     const center = ultimateCenter(state.map, self.position, ultimateId, point);
-    if (!center) { sfx.uiError(); setTargetError(point ? '방패가 지나가는 방향의 타일을 선택하세요.' : '방향을 고를 타일에 마우스를 올린 뒤 Space를 누르세요.'); return; }
+    if (!center) { sfx.uiError(); setTargetError(point ? '방패가 지나가는 방향의 타일을 선택하세요.' : '방향을 고를 타일에 마우스를 올린 뒤 Enter를 누르세요.'); return; }
     onUseUltimate(center, directionFromPoint(self.position, center));
     clearCard();
   }
@@ -233,16 +232,16 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
       <div className="battle-player-info"><span>{self.name} · <b data-testid="player-position">{self.position.x}, {self.position.y}</b></span>{selected && <span>목적지 {selected.x}, {selected.y}</span>}</div>
       {activeId && !disabled && <div className="battle-card-hint" data-card-type={getCard(activeId)?.type} role="status">
         <strong>{cardName(activeId)}</strong>
-        <span>{targetError || (CARD_RULES[activeId] ? cardDescription(activeId) : isMove(activeId) ? '표시된 타일로 이동 · 클릭 또는 Space 사용' : activeId === 'attack_bomb' ? `내 위치에서 3칸 이내의 중심 타일을 클릭 · 최대 ${impact.length}칸 채색 · 피해 1 · Esc·우클릭 취소` : '상하좌우 인접 NORMAL 타일을 클릭 · Esc·우클릭 취소')}</span>
+        <span>{targetError || (CARD_RULES[activeId] ? cardDescription(activeId) : isMove(activeId) ? '표시된 타일로 이동 · 클릭 또는 Enter 사용' : activeId === 'attack_bomb' ? `내 위치에서 3칸 이내의 중심 타일을 클릭 · 최대 ${impact.length}칸 채색 · 피해 1 · Esc·우클릭 취소` : '상하좌우 인접 NORMAL 타일을 클릭 · Esc·우클릭 취소')}</span>
         <small>{isMove(activeId) ? '파란색: 이동 경로' : '빗금: 사용 범위 · X: 채색 불가'}</small>
       </div>}
       {aiming && <div className="battle-card-hint" role="status">
         <strong>{self.ultimateName ?? ultimateId}</strong>
         <span>{targetError || (
-          ultimateShape === 'rays8' ? `내 위치 중심 8방향 5칸 · NORMAL 타일 ${ultimateImpact.length}칸 채색 · 좌클릭·Space 사용 · E·Esc·우클릭 취소`
-          : ultimateShape === 'circle' ? `내 위치 중심 반지름 3 원 · NORMAL 타일 ${ultimateImpact.length}칸 채색 · 좌클릭·Space 사용 · E·Esc·우클릭 취소`
-          : ultimateShape === 'bomb_all' ? `모든 플레이어 위치에 폭탄 투하 · 5초 후 폭발, 피해 2 · 좌클릭·Space 사용 · E·Esc·우클릭 취소`
-          : `방패를 쏠 방향(동서남북)의 타일을 클릭 · 맞은 적 6.5초 스턴 · E·Esc·우클릭 취소`
+          ultimateShape === 'rays8' ? `내 위치 중심 8방향 5칸 · NORMAL 타일 ${ultimateImpact.length}칸 채색 · 좌클릭·Enter 사용 · 4·Esc·우클릭 취소`
+          : ultimateShape === 'circle' ? `내 위치 중심 반지름 3 원 · NORMAL 타일 ${ultimateImpact.length}칸 채색 · 좌클릭·Enter 사용 · 4·Esc·우클릭 취소`
+          : ultimateShape === 'bomb_all' ? `모든 플레이어 위치에 폭탄 투하 · 5초 후 폭발, 피해 2 · 좌클릭·Enter 사용 · 4·Esc·우클릭 취소`
+          : `방패를 쏠 방향(동서남북)의 타일을 클릭 · 맞은 적 6.5초 스턴 · 4·Esc·우클릭 취소`
         )}</span>
         <small>점선·빗금: 궁극기 범위 · 파란 테두리: 변경 대상 · X: 칠할 수 없는 타일</small>
       </div>}
@@ -250,7 +249,7 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
         <div className="ultimate-moment-frame"><i/><i/><i/><i/></div><div className="ultimate-moment-title"><span>궁극기 발동</span><strong>{ultimateMoment.name}</strong></div>
       </div>}
       <nav className="battle-camera-tools" aria-label="전장 보기">
-        <button type="button" aria-pressed={overview} onClick={e=>{camera.current?.overview(!overview);e.currentTarget.blur();}}>{overview?'추적 화면':'전체 맵'} <kbd>Q</kbd></button>
+        <button type="button" aria-pressed={overview} onClick={e=>{camera.current?.overview(!overview);e.currentTarget.blur();}}>{overview?'추적 화면':'전체 맵'} <kbd>Space</kbd></button>
         <button type="button" aria-pressed={minimap} aria-label={minimap?'미니맵 끄기':'미니맵 켜기'} onClick={toggleMinimap}>미니맵 <kbd>M</kbd></button>
       </nav>
       <div className="battle-camera-help"><output aria-label="카메라 모드">{overview?'전체 전장':'자동 추적'}</output></div>
@@ -297,26 +296,27 @@ export default function BattleScene({ state, cards, pending, disconnected, remai
       <div className="ingame-cost-pips" role="meter" aria-label="코스트" aria-valuemin={0} aria-valuemax={state.maxCost ?? 10} aria-valuenow={self.cost}>{Array.from({ length: state.maxCost ?? 10 }, (_, i) => <i key={i} className={`${i < self.cost ? 'filled' : ''}${activeId && i < self.cost && i >= self.cost - (getCard(activeId)?.cost ?? 0) ? ' will-spend' : ''}`} />)}</div>
 
     </section>
-    <aside className="next-card"><span>다음 카드</span><div data-card-type={next?.type}><b>{next ? ICONS[next.type] : '?'}</b><strong>{state.nextCard ? cardName(state.nextCard) : '없음'}</strong><small>{next?.cost ?? '—'}</small>{next && <span className="next-type">{next.type === 'MOVE' ? '이동' : '공격'}</span>}</div></aside>
+    <aside className="next-card"><span>다음 카드</span><div data-card-type={next?.type}><b>{next ? ICONS[next.type] : '?'}</b><strong>{state.nextCard ? cardName(state.nextCard) : '없음'}</strong><small aria-label={`필요 코스트 ${next?.cost ?? '확인 중'}`}>{next?.cost ?? '—'}</small>{next && <span className="next-type">{next.type === 'MOVE' ? '이동' : '공격'}</span>}</div></aside>
     <section className="server-hand battle-hand" aria-label="현재 손패">
       <div className="server-hand-cards">{self.hand.map((id, index) => {
         const card = getCard(id), cost = card?.cost ?? null;
         const available = usable(id);
         const isActive = activeId === id && active?.index === index;
-        return <button key={`${index}-${id}`} data-card={id} data-card-type={card?.type} data-blocked={cost !== null && self.cost < cost ? 'cost' : undefined} className={`server-hand-card${available ? ' usable' : ''}${isActive ? ' active-card' : ''}`} aria-label={`${index + 1}번 손패 ${cardName(id)} 사용`} aria-pressed={isActive} disabled={!available} title={cardReason(id)} onClick={() => toggleCard(index, id)}>
+        return <button key={`${index}-${id}`} data-card={id} data-card-type={card?.type} data-blocked={cost !== null && self.cost < cost ? 'cost' : undefined} className={`server-hand-card${available ? ' usable' : ''}${isActive ? ' active-card' : ''}`} aria-label={`${index + 1}번 손패 ${cardName(id)} 사용`} aria-description={`필요 코스트 ${cost ?? '확인 중'}`} aria-pressed={isActive} disabled={!available} title={cardReason(id)} onClick={() => toggleCard(index, id)}>
           {isActive && <span className="card-selected-label" aria-hidden="true">선택됨</span>}
-          <small>{card?.type === 'MOVE' ? '이동' : card?.type === 'ATTACK' ? '공격' : '정보 없음'}<span aria-label={`필요 코스트 ${cost ?? '확인 중'}`}>{cost ?? '—'}</span></small>
+          <small>{card?.type === 'MOVE' ? '이동' : card?.type === 'ATTACK' ? '공격' : '정보 없음'}</small>
+          <span className="hand-cost-badge" aria-hidden="true">{cost ?? '—'}</span>
           <strong>{cardName(id)}</strong><span className="hand-card-art"><CardArtwork id={id} cost={cost??undefined}/></span>
           <em><kbd>{index + 1}</kbd></em>
         </button>;
       })}
-        <button type="button" className={`battle-ultimate${ultimateReady ? ' ready' : ''}${aiming ? ' active-ultimate' : ''}`} aria-label={`궁극기 ${self.ultimateName ?? '없음'} ${ultimateStatus}`} aria-pressed={aiming} disabled={!ultimateReady} title={`E · ${ultimateStatus}`} onClick={toggleUltimate}>
+        <button type="button" className={`battle-ultimate${ultimateReady ? ' ready' : ''}${aiming ? ' active-ultimate' : ''}`} aria-label={`궁극기 ${self.ultimateName ?? '없음'} ${ultimateStatus}`} aria-pressed={aiming} disabled={!ultimateReady} title={`4 · ${ultimateStatus}`} onClick={toggleUltimate}>
           {aiming && <span className="card-selected-label" aria-hidden="true">선택됨</span>}
           <small>궁극기</small><span className="ultimate-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2 29 16 16 30 3 16Z M16 8 23 16 16 24 9 16Z"/></svg></span>
           <strong>{self.ultimateName ?? '—'}</strong>
           <span className="ultimate-status">{ultimateStatus}</span>
           {state.ultimateCharge!==undefined&&<span className="ultimate-charge-bar" role="meter" aria-label="궁극기 충전" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.ultimateCharge}><i style={{width:`${state.ultimateCharge}%`}}/></span>}
-          <em>E</em>
+          <em><kbd>4</kbd></em>
         </button>
       </div>
       {pending && <p role="status" className="card-pending">사용 결과 확인 중…</p>}

@@ -188,7 +188,8 @@ test('bomb preview clips the 3x3 area and marks unowned and opponent normal tile
 test('number keys select the matching hand index and toggle like a click', () => {
   const key = (value, extra = {}) => view.gameShortcut({ key: value, code: `Digit${value}`, repeat: false, ...extra }, false);
   assert.deepEqual([key('1'), key('2'), key('3')], [0, 1, 2].map((index) => ({ type: 'select', index })));
-  assert.equal(key('4'), null);
+  assert.deepEqual(key('4'), { type: 'ultimate' });
+  assert.equal(key('5'), null);
   assert.equal(key('1', { repeat: true }), null);
   assert.equal(key('2', { ctrlKey: true }), null);
   assert.equal(view.gameShortcut({ key: '1', code: 'Digit1', repeat: false }, true), null);
@@ -200,24 +201,24 @@ test('number keys select the matching hand index and toggle like a click', () =>
   assert.deepEqual(active, { index: 2, id: 'attack_slash' });
 });
 
-test('Space uses the card and R recenters, ignoring key repeat and text inputs', () => {
-  assert.deepEqual(view.gameShortcut({ key: ' ', code: 'Space', repeat: false }, false), { type: 'use' });
-  assert.equal(view.gameShortcut({ key: ' ', code: 'Space', repeat: true }, false), null);
-  assert.equal(view.gameShortcut({ key: ' ', code: 'Space', repeat: false }, true), null);
+test('Enter uses the card and R recenters, ignoring key repeat and text inputs', () => {
+  assert.deepEqual(view.gameShortcut({ key: 'Enter', code: 'Enter', repeat: false }, false), { type: 'use' });
+  assert.equal(view.gameShortcut({ key: 'Enter', code: 'Enter', repeat: true }, false), null);
+  assert.equal(view.gameShortcut({ key: 'Enter', code: 'Enter', repeat: false }, true), null);
   assert.deepEqual(view.gameShortcut({ key: 'r', code: 'KeyR', repeat: false }, false), { type: 'recenter' });
   assert.equal(view.gameShortcut({ key: 'r', code: 'KeyR', repeat: true }, false), null);
 });
 
-test('Space uses the tile under the pointer and R restores automatic follow', async () => {
+test('Enter uses the tile under the pointer and R restores automatic follow', async () => {
   const scene = await readFile(new URL('../src/game/BattleScene.tsx', import.meta.url), 'utf8');
   assert.match(scene, /const point = hasCard \? camera\.current\?\.pointer\(\) : null;\s+if \(point\) use\(point\);/);
   assert.match(scene, /onSelect=\{useAt\}/);
   assert.deepEqual(scene.match(/onUseCard\([^)]*\)/g), ['onUseCard(index: number, target?: Point)', 'onUseCard(active.index, point)']);
-  assert.match(scene, /window\.removeEventListener\('keydown', press\); window\.removeEventListener\('keyup', release\);/);
+  assert.match(scene, /window\.removeEventListener\('keydown', press\);/);
   const canvas = await readFile(new URL('../src/game/GameCanvas.tsx', import.meta.url), 'utf8');
   assert.match(canvas, /hovered\.current = \(\) => last \? pointAt\(last\) : null;/);
   assert.match(canvas, /const exit = \(\) => \{ last = null; leave\(\); \};/);
   assert.match(canvas, /const local = world\.toLocal\(/);
   assert.match(canvas, /event\.code === 'KeyR' && !event\.repeat\) setOverview\(false\)/);
-  assert.doesNotMatch(canvas, /event\.code !== 'Space'/);
+  assert.match(canvas, /if \(event\.code === 'Space'\) setOverview\(false\)/);
 });

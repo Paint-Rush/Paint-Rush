@@ -48,7 +48,7 @@ def _paint_area(room: GameRoom, map_data: dict, cx: int, cy: int, radius: int) -
     return changed
 
 
-MAX_COLORIZERS = 2
+MAX_COLORIZERS = 1
 COLORIZER_APPEARANCES = ("character_01", "character_02", "character_03", "character_04")
 
 

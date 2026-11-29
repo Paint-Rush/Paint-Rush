@@ -344,3 +344,27 @@ body:has(.developer-tools) .game-app .solo-exit { left: 120px; }
 }
 .game-app .battle-scene .battle-cost b { line-height:1; }
 .game-app .battle-scene .battle-cost .hand-heading { row-gap:2px; }
+
+.game-app .battle-hand .server-hand-card > .hand-cost-badge {
+  position: absolute;
+  z-index: 3;
+  top: 5%;
+  right: 7%;
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 32%, 42px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid #fff5dc;
+  border-radius: 50%;
+  background: var(--hand-dark, #223945);
+  color: #fff;
+  box-shadow: 0 2px 5px #091620aa;
+  font: 800 clamp(16px, 2.8vh, 28px)/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.game-app .battle-hand .server-hand-card[data-blocked="cost"] > .hand-cost-badge {
+  background: #482a47;
+  color: #ffd2a5;
+}

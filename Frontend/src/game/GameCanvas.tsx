@@ -96,7 +96,7 @@ export const GameCanvas = forwardRef<CanvasControls, Props>(function GameCanvas(
         if (cancelled) { app.destroy(true, { children: true }); return; }
         const element = host.current!;
         element.appendChild(app.canvas);
-        app.canvas.setAttribute('aria-label', '타일 맵. 내 캐릭터 자동 추적. Q를 누르는 동안 전체 맵. 카드 선택 후 타일 클릭 또는 Space로 사용.');
+        app.canvas.setAttribute('aria-label', '타일 맵. 내 캐릭터 자동 추적. Space를 누르는 동안 전체 맵. 카드 선택 후 타일 클릭 또는 Enter로 사용.');
         app.canvas.setAttribute('role', 'img');
         app.canvas.tabIndex = 0;
         const world = new Container();
@@ -453,10 +453,13 @@ export const GameCanvas = forwardRef<CanvasControls, Props>(function GameCanvas(
         const editable = (event: KeyboardEvent) => event.target instanceof Element && !!event.target.closest('input,textarea,select,[contenteditable="true"],.developer-tools,dialog');
         const recenter = (event: KeyboardEvent) => {
           if (editable(event) || event.ctrlKey || event.altKey || event.metaKey) return;
-          if (event.code === 'KeyQ' && !event.repeat) setOverview(true);
+          if (event.code === 'Space') {
+            event.preventDefault();
+            if (!event.repeat) setOverview(true);
+          }
           if (event.code === 'KeyR' && !event.repeat) setOverview(false);
         };
-        const releaseOverview = (event: KeyboardEvent) => { if (event.code === 'KeyQ') setOverview(false); };
+        const releaseOverview = (event: KeyboardEvent) => { if (event.code === 'Space') setOverview(false); };
         const resetOverview = () => { setOverview(false); cancel(); };
         const visibility = () => { if (document.hidden) resetOverview(); };
         app.canvas.addEventListener('pointerdown', down);

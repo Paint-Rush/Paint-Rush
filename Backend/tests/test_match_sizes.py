@@ -304,3 +304,18 @@ def test_shutdown_cancels_match_timer(players, now):
     assert task.cancelled()
     assert websocket.match_task is None
     assert game_room.rooms == {}
+
+
+def test_explicit_modes_never_share_players_or_fall_back(now):
+    for user_id, mode in ((1, "ranked"), (2, "casual"), (3, "ranked"), (4, "casual")):
+        matchmaking.join_queue(user_id, mode=mode)
+    assert matchmaking.match_deadline() is None
+    assert matchmaking.try_match().player_order == [2, 4]
+    assert matchmaking.try_match(now[0] + 60) is None
+
+    matchmaking.join_queue(5, mode="ranked")
+    assert matchmaking.cancel_queue(5)
+    matchmaking.join_queue(6, mode="ranked")
+    matchmaking.join_queue(7, mode="ranked")
+    assert matchmaking.try_match().player_order == [1, 3, 6, 7]
+    assert matchmaking.get_waiting_players() == []

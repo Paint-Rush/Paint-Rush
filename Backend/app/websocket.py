@@ -477,6 +477,10 @@ async def disconnect(user_id: int, websocket: WebSocket) -> None:
 
 async def queue_join(user_id: int, websocket: WebSocket, data: dict) -> None:
     character_id = data.get("character_id", DEFAULT_CHARACTER_ID)
+    mode = data.get("mode")
+    if "mode" in data and (not isinstance(mode, str) or mode not in matchmaking.MATCH_MODE_SIZES):
+        await send_safely(websocket, error("invalid_match_mode", "지원하지 않는 매칭 모드입니다."))
+        return
     profile_failed = False
     try:
         deck = await run_in_threadpool(decks.load_deck, user_id)
@@ -503,11 +507,11 @@ async def queue_join(user_id: int, websocket: WebSocket, data: dict) -> None:
         elif not decks.is_valid(deck):
             reply = error("invalid_deck", "저장된 덱이 올바르지 않습니다. 덱을 다시 저장해주세요.")
         else:
-            matchmaking.join_queue(user_id, character_id, deck)
+            matchmaking.join_queue(user_id, character_id, deck, mode)
             reply = {
                 "type": "queue_waiting",
-                "waiting": len(matchmaking.waiting_queue),
-                "match_size": matchmaking.MATCH_SIZE,
+                "waiting": len(matchmaking.waiting_for(mode)),
+                "match_size": matchmaking.MATCH_MODE_SIZES.get(mode, matchmaking.MATCH_SIZE),
             }
             matched, dropped = create_matches()
             schedule_match_timer()

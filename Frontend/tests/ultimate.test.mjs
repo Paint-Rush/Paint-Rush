@@ -121,19 +121,19 @@ function grid(glass = [], blocked = []) {
   return game.parseMap({ map_id: 'default', width: 20, height: 20, tiles });
 }
 
-const key = (code, extra = {}) => game.gameShortcut({ key: code === 'KeyE' ? 'e' : code, code, repeat: false, ...extra }, false);
+const key = (code, extra = {}) => game.gameShortcut({ key: code === 'Digit4' ? '4' : code, code, repeat: false, ...extra }, false);
 const sorted = (points) => points.map(({ x, y }) => `${x},${y}`).sort();
 const ultimateButton = (html) => html.match(/<button[^>]*class="battle-ultimate[^"]*"[^>]*>/)[0];
 
-test('E selects the ultimate, ignoring key repeat, modifiers and text inputs', () => {
-  assert.deepEqual(key('KeyE'), { type: 'ultimate' });
-  assert.equal(key('KeyE', { repeat: true }), null);
-  assert.equal(key('KeyE', { ctrlKey: true }), null);
-  assert.equal(game.gameShortcut({ key: 'e', code: 'KeyE', repeat: false }, true), null);
-  assert.deepEqual(key('Space'), { type: 'use' });
+test('4 selects the ultimate, ignoring key repeat, modifiers and text inputs', () => {
+  assert.deepEqual(key('Digit4'), { type: 'ultimate' });
+  assert.equal(key('Digit4', { repeat: true }), null);
+  assert.equal(key('Digit4', { ctrlKey: true }), null);
+  assert.equal(game.gameShortcut({ key: '4', code: 'Digit4', repeat: false }, true), null);
+  assert.deepEqual(key('Enter'), { type: 'use' });
 });
 
-test('E toggles the ultimate and stays mutually exclusive with hand cards', () => {
+test('4 toggles the ultimate and stays mutually exclusive with hand cards', () => {
   const card = { index: 1, id: 'attack_slash' };
   assert.equal(game.nextSelection(null, 'ultimate', true), 'ultimate');
   assert.equal(game.nextSelection('ultimate', 'ultimate', true), null);
@@ -216,7 +216,7 @@ test('yellow Flower Dance is centered on the player and sends no target (server 
   session.close();
 });
 
-test('Space and left click on the board confirm the ultimate through the existing input paths', async () => {
+test('Enter and left click on the board confirm the ultimate through the existing input paths', async () => {
   const scene = await readFile(new URL('../src/game/BattleScene.tsx', import.meta.url), 'utf8');
   assert.match(scene, /if \(special\) \{\s+fire\(camera\.current\?\.pointer\(\) \?\? null\);/);
   assert.match(scene, /if \(aiming\) \{ fireUltimate\(point\); return; \}/);
@@ -265,9 +265,9 @@ test('the HUD shows the server ultimate name apart from the three hand cards', (
   assert.doesNotMatch(button, /disabled/);
   assert.match(button, /aria-label="궁극기 Waves of the Ocean 사용 가능"/);
   assert.match(html, /<small>궁극기<\/small>/);
-  assert.match(html, /<strong>Waves of the Ocean<\/strong><span class="ultimate-status">사용 가능<\/span><em>E<\/em>/);
+  assert.match(html, /<strong>Waves of the Ocean<\/strong><span class="ultimate-status">사용 가능<\/span><em><kbd>4<\/kbd><\/em>/);
   assert.equal((html.match(/class="server-hand-card[ "]/g) ?? []).length, 3);
-  assert.match(html, /<em>E<\/em>/);
+  assert.match(html, /<em><kbd>4<\/kbd><\/em>/);
   const unknown = render(roomMessage({}, [player(1, { ultimate_id: null, ultimate_name: null }), player(2)]));
   assert.match(ultimateButton(unknown), /disabled/);
 });

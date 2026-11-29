@@ -92,7 +92,7 @@ test('the app keeps one game socket outside the matchmaking page', async () => {
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /useState\(\(\) => new GameSocket\(/);
   assert.match(app, /useSyncExternalStore\(gameSocket\.subscribe, gameSocket\.getState\)/);
-  assert.match(app, /gameSocket\.start\(token\.access_token, characterId\)/);
+  assert.match(app, /gameSocket\.start\(token\.access_token, characterId, mode\)/);
   assert.match(app, /gameSocket\.close\(\)/);
   const page = await readFile(new URL('../src/pages/MatchmakingPage.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /new WebSocket|GameSocket/);

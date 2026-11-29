@@ -292,9 +292,9 @@ export type GameShortcut = { type: 'select'; index: number } | { type: 'use' } |
 
 export function gameShortcut(event: { key: string; code: string; repeat: boolean; ctrlKey?: boolean; altKey?: boolean; metaKey?: boolean }, editable: boolean): GameShortcut {
   if (editable || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return null;
-  if (event.code === 'Space') return { type: 'use' };
+  if (event.code === 'Enter' || event.code === 'NumpadEnter') return { type: 'use' };
   if (event.code === 'KeyR') return { type: 'recenter' };
-  if (event.code === 'KeyE') return { type: 'ultimate' };
+  if (event.key === '4') return { type: 'ultimate' };
   const index = ['1', '2', '3'].indexOf(event.key);
   return index >= 0 ? { type: 'select', index } : null;
 }
