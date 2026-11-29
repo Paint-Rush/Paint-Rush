@@ -1,0 +1,10 @@
+**
+!requirements.txt
+!app/
+!app/**
+!maps/
+!maps/*.json
+!scripts/
+!scripts/**/*.py
+**/__pycache__/
+**/*.pyc

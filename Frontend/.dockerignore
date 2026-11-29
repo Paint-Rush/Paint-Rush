@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!src/**
+!scripts/
+!scripts/build.mjs
+!public/
+!public/**
+!nginx.conf
+public/storyboard/
+public/art/sprites/source/
+public/art/sprites/preview.html

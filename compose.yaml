@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paint_rush
+      POSTGRES_USER: paint_rush
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a PostgreSQL password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paint_rush -d paint_rush"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build: ./Backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://paint_rush:${POSTGRES_PASSWORD}@db:5432/paint_rush
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set a signing key}
+      PAINT_RUSH_DEV_TOOLS: "0"
+    volumes:
+      - matchlogs:/app/logs
+
+  frontend:
+    build: ./Frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PAINT_RUSH_PORT:-8080}:80"
+
+volumes:
+  pgdata:
+  matchlogs:
