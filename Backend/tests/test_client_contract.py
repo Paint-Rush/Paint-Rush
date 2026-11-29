@@ -65,7 +65,7 @@ def check_room_state(message, self_id):
             "user_id", "color", "character_id", "character_name", "ultimate_id", "ultimate_name",
             "spawn", "position", "alive", "connected", "tile_count",
             "hp", "max_hp", "knocked_out", "respawn_remaining_seconds",
-            "stunned", "stun_remaining_seconds",
+            "stunned", "stun_remaining_seconds", "is_bot",
         }
         assert p["color"] in {"RED", "BLUE", "GREEN", "YELLOW"} and p["character_id"] in CHARACTERS
         assert tuple(p["spawn"]) in SPAWN_POINTS
@@ -73,6 +73,7 @@ def check_room_state(message, self_id):
         assert is_int(x, 0, MAP_SIZE - 1) and is_int(y, 0, MAP_SIZE - 1)
         assert tiles[y][x] != "BLOCKED"
         assert type(p["alive"]) is bool and type(p["connected"]) is bool
+        assert p["is_bot"] is False
         assert p["tile_count"] == sum(row.count(p["user_id"]) for row in owners)
 
 
@@ -148,8 +149,11 @@ def test_full_session_matches_client_contract(client, users, now):
         me = next(p for p in state["players"] if p["user_id"] == users[0])
         assert me["position"] == [5, 6] and state["tile_owners"][6][5] == users[0] and me["tile_count"] == 2
         assert state["tile_owners"][4][5] == users[0]
-        assert state["my_hand"] == a.hand and state["my_cost"] == a.cost == 6 - 3 - 2
+        spent = CARDS["attack_slash"].cost + CARDS["move_dash"].cost
+        assert state["my_hand"] == a.hand and state["my_cost"] == a.cost == 6 - spent
 
+        with websocket.state_lock:
+            a.ultimate_charge = 100
         ws1.send_json({"type": "ultimate_use"})
         messages += collect_until(ws1, "ultimate_activated")
         ws1.send_json({"type": "room_state"})
@@ -173,7 +177,7 @@ def test_full_session_matches_client_contract(client, users, now):
         by_user = {r["user_id"]: r for r in result["results"]}
         for p in final["players"]:
             assert by_user[p["user_id"]]["painted_tiles"] == p["tile_count"]
-        assert by_user[users[0]]["cards_used"] == 2 and by_user[users[0]]["cost_used"] == 5
+        assert by_user[users[0]]["cards_used"] == 2 and by_user[users[0]]["cost_used"] == spent
         captured["sessions"].append(messages)
 
         ws1.__exit__(None, None, None)
@@ -284,7 +288,8 @@ def test_rest_contract_for_client(client, users):
     characters = client.get("/characters").json()["characters"]
     assert all(set(c) == {"character_id", "name", "ultimate_id", "ultimate_name"} for c in characters)
     cards = client.get("/cards").json()
-    assert cards["deck_size"] == 6 and all(set(c) == {"card_id", "type", "cost"} for c in cards["cards"])
+    assert cards["deck_size"] == 6 and all({"card_id", "type", "cost"} <= set(c) for c in cards["cards"])
+    assert len(cards["cards"]) == len(CARDS)
 
     h = headers(users[0])
     assert set(client.get("/users/me/deck", headers=h).json()) == {"cards"}

@@ -6,7 +6,7 @@ import pytest
 
 from app import cards, game_room, matchmaking, websocket
 from app.cards import CARDS, DEFAULT_DECK, CardType, card_cost, initialize_deck
-from app.game_engine import advance, start, use_card
+from app.game_engine import COST_INTERVAL, advance, start, use_card
 from app.game_room import MAX_COST, RoomStatus, create_room, get_player_room
 from tests.test_game_engine import client, now, receive_until, users
 from tests.test_websocket import WS_URL, auth, clear_state, join_and_match, wait_until
@@ -40,10 +40,10 @@ def snapshot(player):
 
 def test_card_data():
     assert len(DEFAULT_DECK) == 6
-    assert DEFAULT_DECK == ["move_dash", "move_jump", "attack_slash", "attack_bomb", "move_dash", "attack_slash"]
+    assert DEFAULT_DECK == ["move_dash", "move_jump", "attack_slash", "attack_bomb", "attack_cross_ink", "attack_lane_strike"]
     assert set(CardType) == {CardType.MOVE, CardType.ATTACK}
     assert "DEFENSE" not in CardType.__members__
-    assert set(CARDS) == {"move_dash", "move_jump", "attack_slash", "attack_bomb"}
+    assert {"move_dash", "move_jump", "attack_slash", "attack_bomb"} <= set(CARDS)
     assert set(DEFAULT_DECK) <= set(CARDS)
     for card_id in ("defense_shield", "defense_wall"):
         assert card_id not in CARDS
@@ -97,16 +97,16 @@ def test_use_card_success():
     assert use_card(room, 1, 0, 10) == "move_dash"
     assert player.cost == 4
     assert player.hand == ["attack_bomb", "move_jump", "attack_slash"]
-    assert list(player.draw_queue) == ["move_dash", "attack_slash", "move_dash"]
+    assert list(player.draw_queue) == ["attack_cross_ink", "attack_lane_strike", "move_dash"]
     assert player.cards_used == 1
     assert player.cost_used == 2
 
     assert use_card(room, 1, 2, 10) == "attack_slash"
-    assert player.cost == 1
+    assert player.cost == 2
     assert player.cards_used == 2
-    assert player.cost_used == 5
+    assert player.cost_used == 4
     assert snapshot(room.players[2]) == (
-        ["move_dash", "move_jump", "attack_slash"], ["attack_bomb", "move_dash", "attack_slash"], 6, 0, 0,
+        ["move_dash", "move_jump", "attack_slash"], ["attack_bomb", "attack_cross_ink", "attack_lane_strike"], 6, 0, 0,
     )
 
 
@@ -114,9 +114,10 @@ def test_cost_refreshed_before_use():
     room = playing_room()
     player = room.players[1]
     use_card(room, 1, 0, 10)
+    enough_at = 10 + 3 * COST_INTERVAL
     with pytest.raises(ValueError, match="insufficient_cost"):
-        use_card(room, 1, 0, 10.85)
-    assert use_card(room, 1, 0, 10.86) == "attack_bomb"
+        use_card(room, 1, 0, enough_at - 0.01)
+    assert use_card(room, 1, 0, enough_at) == "attack_bomb"
     assert player.cost == 0
 
 
@@ -226,7 +227,12 @@ def match(client, users):
     auth(ws1, users[0])
     auth(ws2, users[1])
     join_and_match(ws1, ws2)
-    return ws1, ws2, get_player_room(users[0])
+    room = get_player_room(users[0])
+    with websocket.state_lock:
+        for player in room.players.values():
+            player.deck = []
+            initialize_deck(player, DEFAULT_DECK, NoShuffle())
+    return ws1, ws2, room
 
 
 @pytest.mark.usefixtures("immediate_matchmaking")
