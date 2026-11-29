@@ -382,6 +382,31 @@ def test_ranking_master_only_sorted(client, db_reset):
     assert client.get("/rankings").status_code == 401
 
 
+def test_all_accounts_quick_sort_includes_unranked_and_pages(client, db_reset, monkeypatch):
+    from app import ranks
+
+    earlier = {2: BASE_TIME + timedelta(seconds=5)}
+    ids = make_users(4, rps=[0, 1600, 1600, 100], reached=earlier)
+    with SessionLocal() as db:
+        db.delete(db.get(UserRank, ids[0]))
+        db.commit()
+    calls = []
+    sort = ranks.quick_sort
+    monkeypatch.setattr(ranks, "quick_sort", lambda arr, low, high: calls.append(len(arr)) or sort(arr, low, high))
+
+    auth = headers(ids[0])
+    response = client.get("/rankings/all?limit=2", headers=auth)
+    assert response.status_code == 200
+    assert [row["user_id"] for row in response.json()["rankings"]] == [ids[1], ids[2]]
+    page = client.get("/rankings/all?limit=2&offset=2", headers=auth).json()
+    assert page["total"] == 4
+    assert [(row["position"], row["user_id"], row["total_rp"]) for row in page["rankings"]] == [
+        (3, ids[3], 100), (4, ids[0], 0),
+    ]
+    assert calls == [4, 4]
+    assert client.get("/rankings/all").status_code == 401
+
+
 def test_same_rp_and_time_ordered_by_user_id(db_reset):
     ids = make_users(3, rps=[1600, 1600, 1600])
     assert [e["user_id"] for e in ranking()["rankings"]] == sorted(ids)

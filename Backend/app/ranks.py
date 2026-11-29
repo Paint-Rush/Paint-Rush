@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.algorithms.quick_sort import quick_sort
 from app.auth import DB, current_user_id
 from app.models import RankHistory, User, UserProfile, UserRank
 
@@ -264,6 +265,35 @@ def read_ranking(db: Session, limit: int, offset: int = 0, min_rp: int = MASTER_
     }
 
 
+def read_all_ranking(db: Session, limit: int, offset: int = 0) -> dict:
+    rows = db.execute(
+        select(
+            User.id.label("user_id"),
+            User.username,
+            func.coalesce(UserProfile.display_name, User.username).label("display_name"),
+            func.coalesce(UserRank.total_rp, 0).label("total_rp"),
+            UserRank.rp_reached_at,
+        )
+        .outerjoin(UserRank, UserRank.user_id == User.id)
+        .outerjoin(UserProfile, UserProfile.user_id == User.id)
+    ).all()
+    accounts = {row.user_id: row for row in rows}
+    keys = [(-row.total_rp, row.rp_reached_at is None, row.rp_reached_at, row.user_id) for row in rows]
+    quick_sort(keys, 0, len(keys) - 1)
+    entries = []
+    for position, (_, _, _, user_id) in enumerate(keys[offset:offset + limit], start=offset + 1):
+        row = accounts[user_id]
+        entries.append({
+            "position": position,
+            "user_id": user_id,
+            "username": row.username,
+            "display_name": row.display_name,
+            "total_rp": row.total_rp,
+            "tier": tier_of(row.total_rp, position)[0],
+        })
+    return {"total": len(keys), "rankings": entries}
+
+
 def read_challengers(db: Session) -> dict:
     ranking = read_ranking(db, CHALLENGER_LIMIT, min_rp=CHALLENGER_RP)
     return {"total": len(ranking["rankings"]), "rankings": ranking["rankings"]}
@@ -300,6 +330,19 @@ def get_ranking(
         return read_ranking(db, limit, offset)
     except SQLAlchemyError:
         raise db_error("랭킹을 불러오지 못했습니다.")
+
+
+@router.get("/all", response_model=Ranking)
+def get_all_ranking(
+    user_id: UserId,
+    db: DB,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    try:
+        return read_all_ranking(db, limit, offset)
+    except SQLAlchemyError:
+        raise db_error("전체 계정 순위를 불러오지 못했습니다.")
 
 
 @router.get("/challengers", response_model=Ranking)

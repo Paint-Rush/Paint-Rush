@@ -1,19 +1,25 @@
 def quick_sort(arr, low, high):
-    if low < high:
-        pivot_index = partition(arr, low, high)
-        quick_sort(arr, low, pivot_index - 1)
-        quick_sort(arr, pivot_index + 1, high)
+    """Sort the inclusive range in place, without Python recursion."""
+    pending = [(low, high)]
+    while pending:
+        first, last = pending.pop()
+        if first >= last:
+            continue
+        middle = partition(arr, first, last)
+        pending.append((first, middle))
+        pending.append((middle + 1, last))
 
 
 def partition(arr, low, high):
-    pivot = arr[high]  # 보통 맨 끝(high)을 피벗으로 설정
-    i = low - 1  # 피벗보다 작은 값들이 들어갈 위치
-
-    for j in range(low, high):
-        if arr[j] <= pivot: # 요소가 피벗보다 작다면?
-            i += 1 # 1 증가
-            arr[i], arr[j] = arr[j], arr[i] # 스왑
-
-    # 피벗을 제자리로 이동 (스왑)
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]
-    return i + 1
+    pivot = arr[(low + high) // 2]
+    left, right = low, high
+    while True:
+        while arr[left] < pivot:
+            left += 1
+        while arr[right] > pivot:
+            right -= 1
+        if left >= right:
+            return right
+        arr[left], arr[right] = arr[right], arr[left]
+        left += 1
+        right -= 1

@@ -6,7 +6,7 @@ import {
   loadChallengers,
   loadMyRank,
   loadRankHistory,
-  loadRanking,
+  loadAllRanking,
   type MyRank,
   type RankChange,
   type RankingList,
@@ -33,7 +33,7 @@ export interface RankingApi {
 
 const DEFAULT_API: RankingApi = {
   myRank: (token) => loadMyRank(token),
-  ranking: (token, page) => loadRanking(token, page),
+  ranking: (token, page) => loadAllRanking(token, page),
   challengers: (token) => loadChallengers(token),
   history: (token) => loadRankHistory(token),
 };
@@ -133,7 +133,7 @@ export function RankingView({
             <RankingTable
               entries={(content.data as RankingList).rankings}
               myUserId={myUserId}
-              emptyText={tab === 'challengers' ? '아직 챌린저가 없습니다.' : '아직 Master 이상 플레이어가 없습니다.'}
+              emptyText={tab === 'challengers' ? '아직 챌린저가 없습니다.' : '아직 등록된 계정이 없습니다.'}
             />
           </>
         )}

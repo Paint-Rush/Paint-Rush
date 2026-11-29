@@ -177,7 +177,7 @@ export function readRankChange(value: unknown): RankChange {
   return change;
 }
 
-export function readRanking(value: unknown): RankingList {
+export function readRanking(value: unknown, allAccounts = false): RankingList {
   const data = record(value);
   if (!Array.isArray(data.rankings)) throw new Error(BAD_RESPONSE);
   const rankings = data.rankings.map((item) => {
@@ -191,7 +191,7 @@ export function readRanking(value: unknown): RankingList {
       tier: tier(entry.tier),
     };
   });
-  if (rankings.some((entry) => entry.tier !== 'MASTER' && entry.tier !== 'CHALLENGER')) throw new Error(BAD_RESPONSE);
+  if (!allAccounts && rankings.some((entry) => entry.tier !== 'MASTER' && entry.tier !== 'CHALLENGER')) throw new Error(BAD_RESPONSE);
   return { total: integer(data.total), rankings };
 }
 
@@ -208,6 +208,11 @@ export async function loadRankHistory(token: AuthToken, request: typeof fetch = 
 export async function loadRanking(token: AuthToken, page: number, request: typeof fetch = fetch): Promise<RankingList> {
   const offset = Math.max(0, Math.floor(page)) * RANKING_PAGE_SIZE;
   return readRanking(await getRankJson(`/rankings?limit=${RANKING_PAGE_SIZE}&offset=${offset}`, token, request));
+}
+
+export async function loadAllRanking(token: AuthToken, page: number, request: typeof fetch = fetch): Promise<RankingList> {
+  const offset = Math.max(0, Math.floor(page)) * RANKING_PAGE_SIZE;
+  return readRanking(await getRankJson(`/rankings/all?limit=${RANKING_PAGE_SIZE}&offset=${offset}`, token, request), true);
 }
 
 export async function loadChallengers(token: AuthToken, request: typeof fetch = fetch): Promise<RankingList> {

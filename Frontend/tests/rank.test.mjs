@@ -6,6 +6,7 @@ import {
   loadMyRank,
   loadRankHistory,
   loadRanking,
+  loadAllRanking,
   matchRankState,
   rankProgress,
   readMyRank,
@@ -196,4 +197,16 @@ test('accepts legacy settlements without tier data and never invents a tier', ()
   assert.equal(tierMove(legacy.settlement), null);
   assert.throws(() => readRankSettlement(settlement({ tier_before: null, division_before: null })), /서버 응답/);
   assert.throws(() => readRankSettlement(settlement({ tier_before: null, division_before: 2, tier_after: null, division_after: null })), /서버 응답/);
+});
+
+
+test('all-account ranking accepts 0 RP accounts and requests the current page', async () => {
+  const path = '/rankings/all?limit=100&offset=100';
+  const calls = [];
+  const list = await loadAllRanking(token, 1, server({
+    [path]: { total: 101, rankings: [entry(101, { tier: 'BRONZE', total_rp: 0 })] },
+  }, calls));
+  assert.deepEqual(calls, [path]);
+  assert.equal(list.rankings[0].totalRp, 0);
+  assert.equal(list.rankings[0].tier, 'BRONZE');
 });

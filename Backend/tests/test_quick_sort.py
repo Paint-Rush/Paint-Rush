@@ -42,3 +42,8 @@ def test_import_has_no_side_effects(capsys):
     importlib.reload(quick_sort_module)
     assert capsys.readouterr().out == ""
     assert not hasattr(quick_sort_module, "data")
+
+
+def test_large_sorted_and_equal_inputs():
+    for data in (list(range(5000)), list(range(4999, -1, -1)), [0] * 5000):
+        assert run(data.copy()) == sorted(data)

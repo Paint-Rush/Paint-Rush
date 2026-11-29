@@ -116,7 +116,7 @@ test('challenger tab is emphasized and empty states never invent rows', () => {
   assert.match(html, /ranking-body is-challengers/);
   assert.match(html, /1800 RP 이상/);
   assert.equal((html.match(/rank-row is-challenger/g) ?? []).length, 2);
-  assert.match(ui.view({ myRank: ready(rank()), list: ready({ total: 0, rankings: [] }) }), /아직 Master 이상 플레이어가 없습니다/);
+  assert.match(ui.view({ myRank: ready(rank()), list: ready({ total: 0, rankings: [] }) }), /아직 등록된 계정이 없습니다/);
   assert.match(ui.view({ tab: 'challengers', myRank: ready(rank()), list: ready({ total: 0, rankings: [] }) }), /아직 챌린저가 없습니다/);
 });
 
