@@ -155,7 +155,7 @@ def test_two_player_settlement_not_applied(client, db_reset, now):
     assert history() == []
 
 
-def test_failed_save_sends_no_settlement_until_retry(client, db_reset, now, monkeypatch):
+def test_failed_save_reports_failure_until_retry(client, db_reset, now, monkeypatch):
     ids = make_users(4, rps=[500] * 4)
     original = websocket.store_result
     failing = [True]
@@ -172,6 +172,11 @@ def test_failed_save_sends_no_settlement_until_retry(client, db_reset, now, monk
         receive_until(sockets[0], "game_result")
         assert wait_until(lambda: not websocket.timers)
         assert room.result_saved is False
+        for socket in sockets:
+            for kind in ("rank_settlement", "reward_settlement"):
+                failure = receive_until(socket, kind)
+                assert (failure["applied"], failure["reason"]) == (False, "settlement_failed")
+
         sockets[0].send_json({"type": "room_state"})
         assert receive_until(sockets[0], "room_state")["status"] == "FINISHED"
         assert rp_of(ids) == [500] * 4
@@ -193,7 +198,8 @@ def test_failed_save_never_reports_success(client, db_reset, now, monkeypatch):
     original_send = websocket.send_to
 
     async def recording(user_id, message):
-        sent.append(message["type"])
+        if message["type"] in ("rank_settlement", "reward_settlement"):
+            sent.append((message["applied"], message["reason"]))
         return await original_send(user_id, message)
 
     def broken(room):
@@ -209,7 +215,8 @@ def test_failed_save_never_reports_success(client, db_reset, now, monkeypatch):
         assert receive_until(sockets[1], "game_result")["match_id"] == receive_until(sockets[2], "game_result")["match_id"]
     finally:
         close(sockets)
-    assert "rank_settlement" not in sent
+    assert sent
+    assert set(sent) == {(False, "settlement_failed")}
     assert history() == []
 
 

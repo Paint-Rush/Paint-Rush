@@ -240,6 +240,7 @@ def test_room_state(client, users):
             "color": player.color.value,
             "character_id": "character_01",
             "character_name": "블루",
+            "is_bot": False,
             "ultimate_id": "ultimate_01",
             "ultimate_name": "Waves of the Ocean",
             "spawn": list(player.spawn),

@@ -78,6 +78,7 @@ def test_three_hits_knock_out_once_and_count_stats():
         "room_id": str(room.room_id),
         "user_id": 2,
         "attacker_id": 1,
+        "attacker_ultimate_charge": 32,
         "respawn_remaining_seconds": RESPAWN_SECONDS,
     }
     assert (attacker.kills, victim.deaths) == (1, 1)

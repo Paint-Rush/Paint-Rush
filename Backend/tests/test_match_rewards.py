@@ -321,6 +321,8 @@ def test_websocket_save_failure_then_leave_pays_once(client, now, monkeypatch):
         receive_until(sockets[0], "game_result")
         assert wait_until(lambda: not websocket.timers)
         assert counts() == (0, 0, 0, 0)
+        failure = receive_until(sockets[0], "rank_settlement")
+        assert (failure["applied"], failure["reason"]) == (False, "settlement_failed")
         failing[0] = False
         sockets[0].send_json({"type": "room_leave"})
         settlement = receive_until(sockets[0], "rank_settlement")
