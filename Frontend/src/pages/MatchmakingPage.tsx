@@ -1,3 +1,4 @@
+import MatchDepth from '../components/MatchDepth';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { MatchPhase, MatchPlayer, MatchSession } from '../types/game';
 import { readySecondsLeft } from '../services/gameSocket';
@@ -90,13 +91,13 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
       <main className="match-page is-waiting" style={{ '--art-ratio': 1808 / 1018, '--art-base': 1808 } as CSSProperties}>
         <div className="match-art">
           <img src="art/city-v1.png" alt="" width={1808} height={1018} />
+          <MatchDepth/>
           <div className="match-ink match-ink-a" aria-hidden="true" />
           <div className="match-ink match-ink-b" aria-hidden="true" />
-          <span className="match-dots" style={waitingArea(984, 806, 66, 38)} aria-hidden="true">
-            {phase === 'waiting' || phase === 'joining' ? <><i /><i /><i /></> : null}
-          </span>
           <section className="match-card match-queue tx-depth" style={{ ...waitingArea(1086, 748, 520, 168), '--tx-depth': 1.6 } as CSSProperties} aria-live="polite">
             <p className="match-title" role="status">{QUEUE_LABELS[phase] ?? '매칭 준비 중'}</p>
+            {['connecting','authenticating','joining','waiting','cancelling'].includes(phase) &&
+              <progress className="match-loading" aria-label="매칭 진행 상태" />}
             {queueDetail && <p className={error ? 'match-detail is-error' : 'match-detail'}>{queueDetail}</p>}
             <div className="match-actions">
               {phase === 'waiting' || phase === 'cancelling' || phase === 'joining' ? (
@@ -123,7 +124,8 @@ export default function MatchmakingPage({ session, now, onCancel, onRetry, onBac
     <main className="match-page is-found" style={{ '--art-ratio': 1805 / 1013, '--art-base': 1805 } as CSSProperties}>
       <div className="match-art">
         <img src="art/city-v1.png" alt="" width={1805} height={1013} />
-        <div className="match-ink match-ink-a" aria-hidden="true" />
+        <MatchDepth/>
+          <div className="match-ink match-ink-a" aria-hidden="true" />
         <div className="match-ink match-ink-b" aria-hidden="true" />
         {PLAYER_SLOTS.map((slot, index) => {
           const player = session.players[index];

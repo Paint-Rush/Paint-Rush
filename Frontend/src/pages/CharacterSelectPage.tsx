@@ -1,3 +1,4 @@
+import UltimateDetails from '../components/UltimateDetails';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthToken } from '../services/auth';
 import { findCharacter, loadCharacterSelection, type PlayableCharacter } from '../services/characters';
@@ -17,11 +18,15 @@ interface CharacterSelectPageProps {
   confirmedCharacterId: string | null;
   onHome: () => void;
   onPlay: (characterId: string) => void;
+  onSolo?: (characterId: string) => Promise<void>;
 }
 
-export default function CharacterSelectPage({ token, confirmedCharacterId, onHome, onPlay }: CharacterSelectPageProps) {
+export default function CharacterSelectPage({ token, confirmedCharacterId, onHome, onPlay, onSolo }: CharacterSelectPageProps) {
   const [characters, setCharacters] = useState<PlayableCharacter[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const [soloPending, setSoloPending] = useState(false);
+  const [soloError, setSoloError] = useState('');
   const [error, setError] = useState('');
   const [reloadCount, setReloadCount] = useState(0);
   const isLeaving = useRef(false);
@@ -47,9 +52,19 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
   const illustration = selected ? CHARACTER_ILLUSTRATIONS[selected.characterId] : undefined;
   const colorClass = selected ? COLOR_CLASS[selected.characterId] ?? '' : '';
 
+  useEffect(() => {
+    for (const color of Object.values(COLOR_CLASS)) {
+      const image = new Image();
+      image.src = `art/character-select/${color.slice(3)}.png`;
+    }
+  }, []);
+
   function choose(characterId: string) {
-    if (isConfirmed || !characters || !findCharacter(characters, characterId)) return;
-    if (characterId !== selectedId) uiToggle();
+    if (soloPending || isConfirmed || !characters || !findCharacter(characters, characterId)) return;
+    if (characterId === selectedId) return;
+    uiToggle();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced';
+    setLeavingId(reduce ? null : selectedId);
     setSelectedId(characterId);
   }
 
@@ -60,8 +75,22 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
     onPlay(selected.characterId);
   }
 
+  async function playSolo() {
+    if (!selected || !onSolo || isPlaying.current || isLeaving.current) return;
+    isPlaying.current = true;
+    setSoloPending(true);
+    setSoloError('');
+    uiOpen();
+    try { await onSolo(selected.characterId); }
+    catch (reason) {
+      setSoloError(reason instanceof Error ? reason.message : '솔로전에 입장하지 못했습니다.');
+      isPlaying.current = false;
+      setSoloPending(false);
+    }
+  }
+
   function goHome() {
-    if (isLeaving.current) return;
+    if (isLeaving.current || soloPending) return;
     isLeaving.current = true;
     uiClick();
     onHome();
@@ -72,15 +101,38 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
     : characters && characters.length === 0 ? '선택할 수 있는 캐릭터가 없습니다.' : '';
 
   return (
-    <main className={`character-page ${colorClass}`}>
-      <div className="char-ink char-ink-a" aria-hidden="true" />
-      <div className="char-ink char-ink-b" aria-hidden="true" />
+    <main className={`character-page ${colorClass}`} onPointerMove={event => {
+      if (event.pointerType === 'touch') return;
+      const bounds = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty('--char-x', `${(event.clientX / bounds.width - .5) * 30}px`);
+      event.currentTarget.style.setProperty('--char-y', `${(event.clientY / bounds.height - .5) * 22}px`);
+    }} onPointerLeave={event => {
+      event.currentTarget.style.removeProperty('--char-x');
+      event.currentTarget.style.removeProperty('--char-y');
+    }}>
+      {[leavingId, selectedId].map(id => {
+        const color = id && COLOR_CLASS[id];
+        if (!color) return null;
+        return (
+          <div className={`char-environment ${id === leavingId ? 'is-leaving' : 'is-arriving'}`} key={id} aria-hidden="true"
+            onAnimationEnd={event => {
+              if (event.target === event.currentTarget && id === leavingId) setLeavingId(null);
+            }}>
+            <img src={`art/character-select/${color.slice(3)}.png`} alt="" className="char-landscape" />
+            <div className="char-atmosphere" />
+            <div className="char-geometry"><i/><i/><i/><i/><i/><i/></div>
+          </div>
+        );
+      })}
 
       <header className="char-topbar">
-        <button className="char-back" type="button" onClick={goHome}>← HOME</button>
+        <button className="char-back" type="button" disabled={soloPending} onClick={goHome}>← HOME</button>
       </header>
 
       <div className="char-stage tx-depth" style={{ '--tx-depth': 1.7 } as CSSProperties}>
+        {leavingId && CHARACTER_ILLUSTRATIONS[leavingId] && (
+          <img key={leavingId} className="char-portrait is-leaving" src={CHARACTER_ILLUSTRATIONS[leavingId]} alt="" aria-hidden="true" />
+        )}
         {error ? (
           <div className="char-message" role="alert">
             <span className="char-error" title={error}>{error}</span>
@@ -109,7 +161,7 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
       {selected && (
         <section className="char-ultimate" aria-live="polite">
           <span className="char-ultimate-label">궁극기</span>
-          <strong className="char-ultimate-name" title={selected.ultimateName}>{selected.ultimateName}</strong>
+          <strong className="char-ultimate-name" title={selected.ultimateName}>{selected.ultimateName}</strong><UltimateDetails id={selected.ultimateId}/>
         </section>
       )}
 
@@ -127,17 +179,22 @@ export default function CharacterSelectPage({ token, confirmedCharacterId, onHom
               onClick={() => choose(character.characterId)}
             >
               {CHARACTER_ILLUSTRATIONS[character.characterId] && (
-                <img src={CHARACTER_ILLUSTRATIONS[character.characterId]} alt="" />
+                <span className="char-profile-art" style={{ backgroundImage: "url(art/character-select/portraits.png)" }} aria-hidden="true" />
               )}
             </button>
           ))}
         </div>
-        <button className="char-confirm" type="button" onClick={play} disabled={!canPlay}>
-          {isConfirmed ? '확정됨' : '선택 확정'}
-        </button>
+        <div className="char-play-modes">
+          {onSolo && <button className="char-solo" type="button" onClick={playSolo} disabled={!canPlay || soloPending}>
+            {soloPending ? 'AI 준비 중…' : '솔로 플레이'}
+          </button>}
+          <button className="char-confirm" type="button" onClick={play} disabled={!canPlay || soloPending}>
+            {isConfirmed ? '확정됨' : '온라인 매칭'}
+          </button>
+        </div>
       </footer>
 
-      <p className="char-notice" role="status">{notice}</p>
+      <p className="char-notice" role="status">{soloError || notice}</p>
     </main>
   );
 }

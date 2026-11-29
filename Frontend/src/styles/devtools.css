@@ -1,0 +1,16 @@
+.developer-tools {position:fixed;left:16px;bottom:16px;z-index:900;font:400 13px/1.5 'Malgun Gothic',sans-serif;color:#f4f0df;}
+.developer-tools button {width:auto;max-width:100%;margin:0;min-height:40px;padding:8px 12px;color:inherit;background:#203c45;border:1px solid #f4f0df70;border-radius:2px;font-size:13px;font-weight:500;}
+.developer-tools button:hover:not(:disabled) {background:#38565e;}.developer-tools button:disabled {opacity:.45;}
+.developer-launch {box-shadow:0 4px 18px #10232e80;}.developer-panel {width:min(350px,calc(100vw - 32px));max-height:calc(100svh - 95px);overflow:auto;margin-bottom:10px;padding:20px;background:#17333cf5;border:1px solid #f4f0df70;box-shadow:0 12px 60px #10232e80;backdrop-filter:blur(14px);}
+.developer-panel header {display:flex;align-items:center;justify-content:space-between;gap:10px;}.developer-panel h2 {font-size:18px;font-weight:500;margin:0;}.developer-panel header button {min-width:36px;padding:3px;}.developer-panel p {font-size:12px;color:#d3ded8;}
+.developer-panel label {display:flex;flex-direction:column;gap:6px;font-size:12px;margin:14px 0;font-weight:400;}.developer-panel select {width:100%;height:42px;padding:8px;border:1px solid #f4f0df70;border-radius:0;background:#24434c;color:#fffdf2;font-size:15px;}
+.developer-tools .developer-primary {width:100%;background:#f4f0df;color:#203c45;font-size:16px;min-height:48px;margin:8px 0 12px;}.developer-actions {display:flex;flex-wrap:wrap;gap:8px;}.developer-panel small {display:block;color:#d3ded8;font-size:11px;margin:10px 0;}.developer-panel .developer-error {color:#ffb2af;}
+body:has(.screen-layer .game-app) .developer-tools {top:8px;bottom:auto;display:flex;flex-direction:column-reverse;align-items:flex-start;}
+body:has(.screen-layer .game-app) .developer-panel {margin-bottom:0;margin-top:10px;}
+.developer-shortcuts {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;max-width:calc(100vw - 32px);}
+.developer-tools .developer-shortcuts button:first-child {background:#f4f0df;color:#203c45;}
+
+.developer-panel { max-height:calc(100dvh - 78px); overflow-y:auto; }
+.developer-preview-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.developer-preview-links button { display:block; padding:7px; border:1px solid #8aafb7; color:#fff4d8; text-decoration:none; }
+.developer-preview-links button:hover,.developer-preview-links button:focus-visible { background:#345d6a; }

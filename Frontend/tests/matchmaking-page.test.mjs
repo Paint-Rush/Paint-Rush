@@ -44,7 +44,7 @@ test('matchmaking page renders each server phase on the storyboard', async () =>
     assert.match(waiting, /상대를 찾는 중/);
     assert.match(waiting, /대기열 1명 · 2명이 모이면 시작/);
     assert.match(waiting, /<button type="button">매칭 취소<\/button>/);
-    assert.equal(waiting.match(/class="match-dots"[^>]*><i><\/i><i><\/i><i><\/i>/g).length, 1);
+    assert.match(waiting, /<progress class="match-loading" aria-label="매칭 진행 상태"><\/progress>/);
 
     const cancelling = render({ phase: 'cancelling', connected: true });
     assert.match(cancelling, /<button type="button" disabled="">취소 중…<\/button>/);

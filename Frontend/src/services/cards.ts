@@ -1,3 +1,4 @@
+import {CARD_RULES} from '../game/cardRules';
 export type CardType = 'MOVE' | 'ATTACK';
 export const DECK_SIZE = 6;
 
@@ -10,6 +11,7 @@ export interface ServerCard {
 export type CardCatalog = Record<string, ServerCard>;
 
 export function cardName(cardId: string): string {
+  if(CARD_RULES[cardId])return CARD_RULES[cardId].name;
   return cardId.replace(/^(move|attack)_/, '').replace(/_/g, ' ').toUpperCase();
 }
 

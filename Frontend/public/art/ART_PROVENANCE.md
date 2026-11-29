@@ -91,3 +91,27 @@ Prompt: One square production texture atlas for Paint Rush card illustrations, e
 총 5개 별도 PNG이며, 이전 시작 화면의 CSS 마스크 분리와 다르다. 정확한 생성 프롬프트와 레이어 설명은 `lobby-alley/layers.json`. built-in image_gen 사용, CLI fallback이나 외부 스톡 합성 없음. 시작 화면 캐릭터 원화는 이번 골목 메뉴에 사용하지 않음. 과거 lobby-v1 등은 보존하고 연결만 교체.
 
 동시에 시작 화면/로비는 width-first cover(화면 폭을 채우고 높이 부족시 추가 확대)로 변경했다. 비율 보존과 빈 여백 제거를 우선하므로 극단적 화면비에서는 배경 가장자리가 크롭된다. 로고/버튼/HUD는 독립 반응형 배치. 7개 화면크기 및 UI 조작 검수와 실제 빌드/테스트 결과는 PROJECT_MEMORY.md 참조.
+
+## 2026-11-28: smaller central lobby mural and extra alley props
+
+`lobby-alley/wall-v2.png`: built-in image_gen edit of existing wall.png, output copied from generated_images/01a1de67-35d3-7343-a98d-4ccbccf702e7/exec-42d88cdf-3b65-40a7-ae00-050d86fba8e1.png. User requested a smaller centered wall logo and more crates, spray cans, paint buckets, a bent sign and barricade. Existing plaster/brick, upper-left sunlight and matte illustrated treatment retained. New props are painted into this wall image; the existing foreground object cutouts remain separately layered. No claim that every prop was individually segmented. Existing assets preserved.
+
+## 2026-11-28: SD 캐릭터 애니메이션 1차
+
+`sprites/source/{blue,red,green,yellow}-sheet.png`: built-in image_gen으로 기존 `character-*-v2.png` 원화를 참고해 각각 생성한 1254×1254 투명 4×4 시트. 블루의 남색/시안 머리·모자·흰 소매, 레드의 붉은 머리·망토·대검, 그린의 베레·방패·작은 황동 망치, 옐로의 밀짚모자·노란 드레스·리본을 유지하도록 지시했다. 같은 원화를 단순 팀 색 치환한 것이 아니다.
+
+생성 원본 식별자(공통 경로: generated_images/01a1de67-35d3-7343-a98d-4ccbccf702e7): blue exec-f3708b3b-56dc-4c61-8b33-e5fd7fb51963.png, red exec-44cf8ee1-6509-4cfd-966f-df9f9cb6c2ef.png, green exec-c9d8b560-e402-4bf9-8e75-342df1de260b.png, yellow exec-623d94e4-96fa-4ef8-860a-bc2e28d89e03.png. 옐로 수정 생성 exec-db7d89ca-e6d2-43ca-9aeb-606fb079a491.png도 시도했으나 경계 품질 개선이 충분하지 않아 게임에는 미적용.
+
+`sprites/atlases/*.png`는 위 원본의 셀을 최근접 샘플링으로 64×64씩 패킹한 256×256 게임용 시트다. 새로운 그림을 코드로 그리거나 기존 이미지를 Python으로 편집한 것이 아니다. `design-screenshots/export-sprite-atlases.mjs`에 패킹 과정 보존. 16프레임: 대기2/이동4/공격2/궁극기2/피격2/기절2/부활2. `sprites/preview.html`에서 실제 게임용 프레임을 확인할 수 있다.
+
+Chickxel 자동 픽셀 정렬은 실행하지 않았다. 프레임 간 외형/기준선 흔들림과 옐로 경계 색 번짐은 후속 마감 대상이며 완성형 손작업 도트라고 설명하지 않는다. 같은 이름의 아틀라스를 교체하면 게임에 적용된다. 원화와 생성 원본은 보존했다.
+
+## Lobby and character selection
+
+- `lobby-alley/resting-painters.png` — generated transparent lobby foreground using the four original Paint Rush v3 character illustrations as references.
+- `character-select/{blue,red,green,yellow}.png` — generated landscape layer for each painter. The atmosphere and geometry are rendered in CSS.
+- `character-select/portraits.png` — generated 2 × 2 roster portrait atlas using the same v3 character references.
+- `lobby-alley/resting-painters-v2.png` — transparent edit of the resting group with Yellow on an overturned paint pail and additional foreground props.
+- `ranks/*.svg` — original vector badges for D through L.
+
+- `ranks/paint-rush-ranks.png` — generated transparent 3 × 3 atlas of original Paint Rush emblems, ordered D, C, B, A, S, SS, X, XX, L.

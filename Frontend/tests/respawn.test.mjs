@@ -13,7 +13,7 @@ const pixiStub = {
   name: 'pixi-stub',
   setup(builder) {
     builder.onResolve({ filter: /^pixi\.js$/ }, () => ({ path: 'pixi', namespace: 'stub' }));
-    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export class Application {} export class Container {} export class Graphics {} export class Point {}', loader: 'js' }));
+    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const Assets = {}; export class Application {} export class Container {} export class Graphics {} export class Point {} export class Sprite {} export class Texture { static from() { return {}; } } export class Text { constructor() {} }', loader: 'js' }));
   },
 };
 
@@ -195,7 +195,7 @@ test('HUD shows own and opponent hearts', () => {
 
 test('own knockout shows countdown, blocks every card and keeps the board visible', () => {
   const html = render(roomMessage({}, [player(1, { hp: 0, alive: false, knocked_out: true, respawn_remaining_seconds: 7 }), player(2)]));
-  assert.match(html, /class="knockout-banner" role="status"><strong>기절!<\/strong><span>부활까지 7초<\/span>/);
+  assert.match(html, /class="battle-knockout" role="status"><strong>기절<\/strong><span>부활까지 7초<\/span>/);
   assert.match(html, /data-testid="hp-1"[^]*?♡ ♡ ♡<\/b><em>기절<\/em>/);
   assert.equal((html.match(/server-hand-card"[^>]*disabled/g) ?? []).length, 3);
   assert.doesNotMatch(html, /death-overlay/);

@@ -1,0 +1,5052 @@
+[
+  {
+    "card_id": "attack_domino_ink",
+    "type": "ATTACK",
+    "name": "쌍점 낙인",
+    "cost": 3,
+    "range": 2,
+    "shape": "domino",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 2칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_domino_strike",
+    "type": "ATTACK",
+    "name": "갈라진 도장",
+    "cost": 4,
+    "range": 3,
+    "shape": "domino",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 2칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_domino_wash",
+    "type": "ATTACK",
+    "name": "이중 착탄",
+    "cost": 5,
+    "range": 4,
+    "shape": "domino",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 2칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_domino_pierce",
+    "type": "ATTACK",
+    "name": "쌍독니",
+    "cost": 5,
+    "range": 1,
+    "shape": "domino",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 2칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_trident_ink",
+    "type": "ATTACK",
+    "name": "삼발 먹지",
+    "cost": 3,
+    "range": 2,
+    "shape": "trident",
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 3칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_trident_strike",
+    "type": "ATTACK",
+    "name": "포세이돈",
+    "cost": 4,
+    "range": 3,
+    "shape": "trident",
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 3칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_trident_wash",
+    "type": "ATTACK",
+    "name": "창끝 신호",
+    "cost": 5,
+    "range": 4,
+    "shape": "trident",
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 3칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_trident_pierce",
+    "type": "ATTACK",
+    "name": "가시 왕관",
+    "cost": 5,
+    "range": 1,
+    "shape": "trident",
+    "offsets": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 3칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_lane_ink",
+    "type": "ATTACK",
+    "name": "직선 주행",
+    "cost": 4,
+    "range": 2,
+    "shape": "lane",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_lane_strike",
+    "type": "ATTACK",
+    "name": "단칼",
+    "cost": 5,
+    "range": 3,
+    "shape": "lane",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_lane_wash",
+    "type": "ATTACK",
+    "name": "철로의 끝",
+    "cost": 6,
+    "range": 4,
+    "shape": "lane",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_lane_pierce",
+    "type": "ATTACK",
+    "name": "송곳니",
+    "cost": 6,
+    "range": 1,
+    "shape": "lane",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 5칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_cross_ink",
+    "type": "ATTACK",
+    "name": "사방 인장",
+    "cost": 4,
+    "range": 2,
+    "shape": "cross",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_cross_strike",
+    "type": "ATTACK",
+    "name": "별십자",
+    "cost": 5,
+    "range": 3,
+    "shape": "cross",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_cross_wash",
+    "type": "ATTACK",
+    "name": "나침반 광선",
+    "cost": 6,
+    "range": 4,
+    "shape": "cross",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_cross_pierce",
+    "type": "ATTACK",
+    "name": "교차 절단",
+    "cost": 6,
+    "range": 1,
+    "shape": "cross",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        -1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 5칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_diagonal_ink",
+    "type": "ATTACK",
+    "name": "엑스 낙서",
+    "cost": 4,
+    "range": 2,
+    "shape": "diagonal",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_diagonal_strike",
+    "type": "ATTACK",
+    "name": "사선 낙뢰",
+    "cost": 5,
+    "range": 3,
+    "shape": "diagonal",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_diagonal_wash",
+    "type": "ATTACK",
+    "name": "교차 전파",
+    "cost": 6,
+    "range": 4,
+    "shape": "diagonal",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_diagonal_pierce",
+    "type": "ATTACK",
+    "name": "사절참",
+    "cost": 6,
+    "range": 1,
+    "shape": "diagonal",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 5칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_diamond_ink",
+    "type": "ATTACK",
+    "name": "마름돌",
+    "cost": 7,
+    "range": 2,
+    "shape": "diamond",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_diamond_strike",
+    "type": "ATTACK",
+    "name": "금강인",
+    "cost": 8,
+    "range": 3,
+    "shape": "diamond",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_diamond_wash",
+    "type": "ATTACK",
+    "name": "결정 폭풍",
+    "cost": 9,
+    "range": 4,
+    "shape": "diamond",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_diamond_pierce",
+    "type": "ATTACK",
+    "name": "분쇄석",
+    "cost": 9,
+    "range": 1,
+    "shape": "diamond",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 13칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_square_ink",
+    "type": "ATTACK",
+    "name": "구획 인쇄",
+    "cost": 5,
+    "range": 2,
+    "shape": "square",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_square_strike",
+    "type": "ATTACK",
+    "name": "정방 난타",
+    "cost": 6,
+    "range": 3,
+    "shape": "square",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_square_wash",
+    "type": "ATTACK",
+    "name": "옥상 폭격",
+    "cost": 7,
+    "range": 4,
+    "shape": "square",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_square_pierce",
+    "type": "ATTACK",
+    "name": "압착기",
+    "cost": 7,
+    "range": 1,
+    "shape": "square",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 9칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_frame_ink",
+    "type": "ATTACK",
+    "name": "빈 액자",
+    "cost": 5,
+    "range": 2,
+    "shape": "frame",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_frame_strike",
+    "type": "ATTACK",
+    "name": "철창 봉인",
+    "cost": 6,
+    "range": 3,
+    "shape": "frame",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_frame_wash",
+    "type": "ATTACK",
+    "name": "외곽 타전",
+    "cost": 7,
+    "range": 4,
+    "shape": "frame",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_frame_pierce",
+    "type": "ATTACK",
+    "name": "테두리 톱",
+    "cost": 7,
+    "range": 1,
+    "shape": "frame",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 8칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_orbit_ink",
+    "type": "ATTACK",
+    "name": "달무리",
+    "cost": 8,
+    "range": 2,
+    "shape": "orbit",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 16칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_orbit_strike",
+    "type": "ATTACK",
+    "name": "일식 궤도",
+    "cost": 9,
+    "range": 3,
+    "shape": "orbit",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 16칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_orbit_wash",
+    "type": "ATTACK",
+    "name": "토성 고리",
+    "cost": 10,
+    "range": 4,
+    "shape": "orbit",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 16칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_orbit_pierce",
+    "type": "ATTACK",
+    "name": "편심 회오리",
+    "cost": 10,
+    "range": 1,
+    "shape": "orbit",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 16칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_checker_ink",
+    "type": "ATTACK",
+    "name": "체크보드",
+    "cost": 7,
+    "range": 2,
+    "shape": "checker",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_checker_strike",
+    "type": "ATTACK",
+    "name": "흑백 반전",
+    "cost": 8,
+    "range": 3,
+    "shape": "checker",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_checker_wash",
+    "type": "ATTACK",
+    "name": "격자 신호",
+    "cost": 9,
+    "range": 4,
+    "shape": "checker",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_checker_pierce",
+    "type": "ATTACK",
+    "name": "엇박 격발",
+    "cost": 9,
+    "range": 1,
+    "shape": "checker",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 13칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_tee_ink",
+    "type": "ATTACK",
+    "name": "삼거리",
+    "cost": 5,
+    "range": 2,
+    "shape": "tee",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_tee_strike",
+    "type": "ATTACK",
+    "name": "망치머리",
+    "cost": 6,
+    "range": 3,
+    "shape": "tee",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_tee_wash",
+    "type": "ATTACK",
+    "name": "가로등 신호",
+    "cost": 7,
+    "range": 4,
+    "shape": "tee",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_tee_pierce",
+    "type": "ATTACK",
+    "name": "철퇴",
+    "cost": 7,
+    "range": 1,
+    "shape": "tee",
+    "offsets": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 7칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_wings_ink",
+    "type": "ATTACK",
+    "name": "쌍날개",
+    "cost": 4,
+    "range": 2,
+    "shape": "wings",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_wings_strike",
+    "type": "ATTACK",
+    "name": "제비꼬리",
+    "cost": 5,
+    "range": 3,
+    "shape": "wings",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_wings_wash",
+    "type": "ATTACK",
+    "name": "활공 자국",
+    "cost": 6,
+    "range": 4,
+    "shape": "wings",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_wings_pierce",
+    "type": "ATTACK",
+    "name": "깃날",
+    "cost": 6,
+    "range": 1,
+    "shape": "wings",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 5칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_fan_ink",
+    "type": "ATTACK",
+    "name": "펼친 부채",
+    "cost": 5,
+    "range": 2,
+    "shape": "fan",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_fan_strike",
+    "type": "ATTACK",
+    "name": "비늘 파도",
+    "cost": 6,
+    "range": 3,
+    "shape": "fan",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_fan_wash",
+    "type": "ATTACK",
+    "name": "광각 섬광",
+    "cost": 7,
+    "range": 4,
+    "shape": "fan",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 9칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_fan_pierce",
+    "type": "ATTACK",
+    "name": "장막 찢기",
+    "cost": 7,
+    "range": 1,
+    "shape": "fan",
+    "offsets": [
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 9칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_arrow_ink",
+    "type": "ATTACK",
+    "name": "화살표",
+    "cost": 5,
+    "range": 2,
+    "shape": "arrow",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_arrow_strike",
+    "type": "ATTACK",
+    "name": "쐐기 돌파",
+    "cost": 6,
+    "range": 3,
+    "shape": "arrow",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_arrow_wash",
+    "type": "ATTACK",
+    "name": "유도탄",
+    "cost": 7,
+    "range": 4,
+    "shape": "arrow",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_arrow_pierce",
+    "type": "ATTACK",
+    "name": "철촉",
+    "cost": 7,
+    "range": 1,
+    "shape": "arrow",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 7칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_chevron_ink",
+    "type": "ATTACK",
+    "name": "갈매기 표식",
+    "cost": 4,
+    "range": 2,
+    "shape": "chevron",
+    "offsets": [
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_chevron_strike",
+    "type": "ATTACK",
+    "name": "브이자 절개",
+    "cost": 5,
+    "range": 3,
+    "shape": "chevron",
+    "offsets": [
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_chevron_wash",
+    "type": "ATTACK",
+    "name": "길잡이",
+    "cost": 6,
+    "range": 4,
+    "shape": "chevron",
+    "offsets": [
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 5칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_chevron_pierce",
+    "type": "ATTACK",
+    "name": "턱덫",
+    "cost": 6,
+    "range": 1,
+    "shape": "chevron",
+    "offsets": [
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 5칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_stairs_ink",
+    "type": "ATTACK",
+    "name": "계단 발자국",
+    "cost": 5,
+    "range": 2,
+    "shape": "stairs",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_stairs_strike",
+    "type": "ATTACK",
+    "name": "수직 도시",
+    "cost": 6,
+    "range": 3,
+    "shape": "stairs",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_stairs_wash",
+    "type": "ATTACK",
+    "name": "비상계단",
+    "cost": 7,
+    "range": 4,
+    "shape": "stairs",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 8칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_stairs_pierce",
+    "type": "ATTACK",
+    "name": "단차 절벽",
+    "cost": 7,
+    "range": 1,
+    "shape": "stairs",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 8칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_zigzag_ink",
+    "type": "ATTACK",
+    "name": "번개 궤적",
+    "cost": 5,
+    "range": 2,
+    "shape": "zigzag",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_zigzag_strike",
+    "type": "ATTACK",
+    "name": "지그재그",
+    "cost": 6,
+    "range": 3,
+    "shape": "zigzag",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_zigzag_wash",
+    "type": "ATTACK",
+    "name": "요동선",
+    "cost": 7,
+    "range": 4,
+    "shape": "zigzag",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_zigzag_pierce",
+    "type": "ATTACK",
+    "name": "전선 단락",
+    "cost": 7,
+    "range": 1,
+    "shape": "zigzag",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 7칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_ladder_ink",
+    "type": "ATTACK",
+    "name": "사다리꼴",
+    "cost": 7,
+    "range": 2,
+    "shape": "ladder",
+    "offsets": [
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_ladder_strike",
+    "type": "ATTACK",
+    "name": "비계 강타",
+    "cost": 8,
+    "range": 3,
+    "shape": "ladder",
+    "offsets": [
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_ladder_wash",
+    "type": "ATTACK",
+    "name": "공중 다리",
+    "cost": 9,
+    "range": 4,
+    "shape": "ladder",
+    "offsets": [
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_ladder_pierce",
+    "type": "ATTACK",
+    "name": "빗장",
+    "cost": 9,
+    "range": 1,
+    "shape": "ladder",
+    "offsets": [
+      [
+        -1,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 13칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_rails_ink",
+    "type": "ATTACK",
+    "name": "평행선",
+    "cost": 6,
+    "range": 2,
+    "shape": "rails",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 10칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_rails_strike",
+    "type": "ATTACK",
+    "name": "복선 급행",
+    "cost": 7,
+    "range": 3,
+    "shape": "rails",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 10칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_rails_wash",
+    "type": "ATTACK",
+    "name": "고가 철도",
+    "cost": 8,
+    "range": 4,
+    "shape": "rails",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 10칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_rails_pierce",
+    "type": "ATTACK",
+    "name": "레일 커터",
+    "cost": 8,
+    "range": 1,
+    "shape": "rails",
+    "offsets": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 10칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_halo_ink",
+    "type": "ATTACK",
+    "name": "왕관 고리",
+    "cost": 6,
+    "range": 2,
+    "shape": "halo",
+    "offsets": [
+      [
+        0,
+        -3
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -3,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_halo_strike",
+    "type": "ATTACK",
+    "name": "후광 충격",
+    "cost": 7,
+    "range": 3,
+    "shape": "halo",
+    "offsets": [
+      [
+        0,
+        -3
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -3,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_halo_wash",
+    "type": "ATTACK",
+    "name": "신호 원환",
+    "cost": 8,
+    "range": 4,
+    "shape": "halo",
+    "offsets": [
+      [
+        0,
+        -3
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -3,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_halo_pierce",
+    "type": "ATTACK",
+    "name": "금환 압쇄",
+    "cost": 8,
+    "range": 1,
+    "shape": "halo",
+    "offsets": [
+      [
+        0,
+        -3
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -3,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 12칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_rays_ink",
+    "type": "ATTACK",
+    "name": "태양살",
+    "cost": 8,
+    "range": 2,
+    "shape": "rays",
+    "offsets": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 17칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_rays_strike",
+    "type": "ATTACK",
+    "name": "광휘 분출",
+    "cost": 9,
+    "range": 3,
+    "shape": "rays",
+    "offsets": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 17칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_rays_wash",
+    "type": "ATTACK",
+    "name": "여명 투사",
+    "cost": 10,
+    "range": 4,
+    "shape": "rays",
+    "offsets": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 17칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_rays_pierce",
+    "type": "ATTACK",
+    "name": "섬광 파쇄",
+    "cost": 10,
+    "range": 1,
+    "shape": "rays",
+    "offsets": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 17칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_corners_ink",
+    "type": "ATTACK",
+    "name": "모서리 낙서",
+    "cost": 6,
+    "range": 2,
+    "shape": "corners",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_corners_strike",
+    "type": "ATTACK",
+    "name": "네 귀퉁이",
+    "cost": 7,
+    "range": 3,
+    "shape": "corners",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_corners_wash",
+    "type": "ATTACK",
+    "name": "꼭짓점 신호",
+    "cost": 8,
+    "range": 4,
+    "shape": "corners",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 12칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_corners_pierce",
+    "type": "ATTACK",
+    "name": "코너 크러시",
+    "cost": 8,
+    "range": 1,
+    "shape": "corners",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 12칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_hourglass_ink",
+    "type": "ATTACK",
+    "name": "모래시계",
+    "cost": 7,
+    "range": 2,
+    "shape": "hourglass",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_hourglass_strike",
+    "type": "ATTACK",
+    "name": "초침 결박",
+    "cost": 8,
+    "range": 3,
+    "shape": "hourglass",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_hourglass_wash",
+    "type": "ATTACK",
+    "name": "시간 균열",
+    "cost": 9,
+    "range": 4,
+    "shape": "hourglass",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 13칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_hourglass_pierce",
+    "type": "ATTACK",
+    "name": "자정 압박",
+    "cost": 9,
+    "range": 1,
+    "shape": "hourglass",
+    "offsets": [
+      [
+        -2,
+        -2
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 13칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "attack_constellation_ink",
+    "type": "ATTACK",
+    "name": "별자리",
+    "cost": 5,
+    "range": 2,
+    "shape": "constellation",
+    "offsets": [
+      [
+        -3,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 2 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "ink"
+  },
+  {
+    "card_id": "attack_constellation_strike",
+    "type": "ATTACK",
+    "name": "유성 군집",
+    "cost": 6,
+    "range": 3,
+    "shape": "constellation",
+    "offsets": [
+      [
+        -3,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 3 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "strike"
+  },
+  {
+    "card_id": "attack_constellation_wash",
+    "type": "ATTACK",
+    "name": "북극성",
+    "cost": 7,
+    "range": 4,
+    "shape": "constellation",
+    "offsets": [
+      [
+        -3,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "damage": 1,
+    "tile_mode": "paint",
+    "description": "거리 4 이내 중심 지정 · 최대 7칸 채색 · 피해 1",
+    "family": "wash"
+  },
+  {
+    "card_id": "attack_constellation_pierce",
+    "type": "ATTACK",
+    "name": "성좌 붕괴",
+    "cost": 7,
+    "range": 1,
+    "shape": "constellation",
+    "offsets": [
+      [
+        -3,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "damage": 2,
+    "tile_mode": "paint",
+    "description": "거리 1 이내 중심 지정 · 최대 7칸 채색 · 피해 2",
+    "family": "pierce"
+  },
+  {
+    "card_id": "move_flow_1",
+    "type": "MOVE",
+    "range": 2,
+    "shape": "any",
+    "cost": 2,
+    "name": "물비늘",
+    "description": "최대 2칸 이동 · 출발점만 채색",
+    "method": "walk",
+    "paint": "departure"
+  },
+  {
+    "card_id": "move_flow_2",
+    "type": "MOVE",
+    "range": 3,
+    "shape": "any",
+    "cost": 3,
+    "name": "잔물결",
+    "description": "최대 3칸 이동 · 경로의 무주 타일만 채색",
+    "method": "walk",
+    "paint": "neutral"
+  },
+  {
+    "card_id": "move_flow_3",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "any",
+    "cost": 4,
+    "name": "파도타기",
+    "description": "최대 4칸 이동 · 경로의 2칸마다 및 착지점 채색",
+    "method": "walk",
+    "paint": "even"
+  },
+  {
+    "card_id": "move_flow_4",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "any",
+    "cost": 5,
+    "name": "조류 합류",
+    "description": "최대 5칸 이동 · 출발점과 착지점 채색",
+    "method": "walk",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_flow_5",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "any",
+    "cost": 8,
+    "name": "해류 질주",
+    "description": "최대 5칸 이동 · 경로 채색",
+    "method": "walk",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_rail_1",
+    "type": "MOVE",
+    "range": 3,
+    "shape": "axis",
+    "cost": 4,
+    "name": "레일 스텝",
+    "description": "같은 행·열 / 최대 3칸 직행 · 경로 채색",
+    "method": "direct",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_rail_2",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "axis",
+    "cost": 4,
+    "name": "직선 관통",
+    "description": "같은 행·열 / 최대 4칸 직행 · 출발점과 착지점 채색",
+    "method": "direct",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_rail_3",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "axis",
+    "cost": 6,
+    "name": "급행선",
+    "description": "같은 행·열 / 최대 5칸 직행 · 경로 채색",
+    "method": "direct",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_rail_4",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "axis",
+    "cost": 6,
+    "name": "고가 질주",
+    "description": "같은 행·열 / 최대 5칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_rail_5",
+    "type": "MOVE",
+    "range": 6,
+    "shape": "axis",
+    "cost": 8,
+    "name": "종점 돌파",
+    "description": "같은 행·열 / 최대 6칸 직행 · 경로 채색",
+    "method": "direct",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_mirror_1",
+    "type": "MOVE",
+    "range": 2,
+    "shape": "diagonal",
+    "cost": 2,
+    "name": "비스듬한 발끝",
+    "description": "대각선 / 최대 2칸 직행 · 경로 채색",
+    "method": "direct",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_mirror_2",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "diagonal",
+    "cost": 4,
+    "name": "유리 반사",
+    "description": "대각선 / 최대 4칸 직행 · 경로 채색",
+    "method": "direct",
+    "paint": "trail"
+  },
+  {
+    "card_id": "move_mirror_3",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "diagonal",
+    "cost": 5,
+    "name": "사선 도약",
+    "description": "대각선 / 최대 4칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_mirror_4",
+    "type": "MOVE",
+    "range": 6,
+    "shape": "diagonal",
+    "cost": 6,
+    "name": "프리즘 횡단",
+    "description": "대각선 / 최대 6칸 직행 · 출발점과 착지점 채색",
+    "method": "direct",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_mirror_5",
+    "type": "MOVE",
+    "range": 8,
+    "shape": "diagonal",
+    "cost": 8,
+    "name": "거울 차원",
+    "description": "대각선 / 최대 8칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_corner_1",
+    "type": "MOVE",
+    "range": 2,
+    "shape": "bend",
+    "cost": 5,
+    "name": "모퉁이 넘기",
+    "description": "행과 열이 모두 다른 칸 / 최대 2칸 이동 · 착지점 및 주변 십자 채색",
+    "method": "walk",
+    "paint": "stamp"
+  },
+  {
+    "card_id": "move_corner_2",
+    "type": "MOVE",
+    "range": 3,
+    "shape": "bend",
+    "cost": 5,
+    "name": "이면도로",
+    "description": "행과 열이 모두 다른 칸 / 최대 3칸 이동 · 출발점 주변 십자와 착지점 채색",
+    "method": "walk",
+    "paint": "origin"
+  },
+  {
+    "card_id": "move_corner_3",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "bend",
+    "cost": 5,
+    "name": "골목 누비기",
+    "description": "행과 열이 모두 다른 칸 / 최대 4칸 이동 · 출발점과 착지점 채색",
+    "method": "walk",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_corner_4",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "bend",
+    "cost": 7,
+    "name": "교차 우회",
+    "description": "행과 열이 모두 다른 칸 / 최대 4칸 이동 · 착지점 및 주변 십자 채색",
+    "method": "walk",
+    "paint": "stamp"
+  },
+  {
+    "card_id": "move_corner_5",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "bend",
+    "cost": 8,
+    "name": "미로 탈출",
+    "description": "행과 열이 모두 다른 칸 / 최대 5칸 이동 · 출발점 주변 십자와 착지점 채색",
+    "method": "walk",
+    "paint": "origin"
+  },
+  {
+    "card_id": "move_stride_1",
+    "type": "MOVE",
+    "range": 2,
+    "shape": "edge",
+    "cost": 3,
+    "name": "박자 딛기",
+    "description": "정확한 거리 / 최대 2칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_stride_2",
+    "type": "MOVE",
+    "range": 3,
+    "shape": "edge",
+    "cost": 4,
+    "name": "경계선 착지",
+    "description": "정확한 거리 / 최대 3칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_stride_3",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "edge",
+    "cost": 6,
+    "name": "안료 궤도",
+    "description": "정확한 거리 / 최대 4칸 장애물을 건너뛰어 이동 · 출발점과 착지점 채색",
+    "method": "leap",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_stride_4",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "edge",
+    "cost": 7,
+    "name": "원심 도약",
+    "description": "정확한 거리 / 최대 5칸 장애물을 건너뛰어 이동 · 착지점만 채색",
+    "method": "leap",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_stride_5",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "edge",
+    "cost": 9,
+    "name": "외곽 비상",
+    "description": "정확한 거리 / 최대 5칸 장애물을 건너뛰어 이동 · 착지점 및 주변 십자 채색",
+    "method": "leap",
+    "paint": "stamp"
+  },
+  {
+    "card_id": "move_slip_1",
+    "type": "MOVE",
+    "range": 3,
+    "shape": "outer",
+    "cost": 3,
+    "name": "연무 스텝",
+    "description": "바깥 두 줄 / 최대 3칸 이동 · 착지점만 채색",
+    "method": "walk",
+    "paint": "landing"
+  },
+  {
+    "card_id": "move_slip_2",
+    "type": "MOVE",
+    "range": 4,
+    "shape": "outer",
+    "cost": 4,
+    "name": "분진 활강",
+    "description": "바깥 두 줄 / 최대 4칸 이동 · 경로의 무주 타일만 채색",
+    "method": "walk",
+    "paint": "neutral"
+  },
+  {
+    "card_id": "move_slip_3",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "outer",
+    "cost": 5,
+    "name": "흐린 지평",
+    "description": "바깥 두 줄 / 최대 5칸 이동 · 경로의 2칸마다 및 착지점 채색",
+    "method": "walk",
+    "paint": "even"
+  },
+  {
+    "card_id": "move_slip_4",
+    "type": "MOVE",
+    "range": 5,
+    "shape": "outer",
+    "cost": 6,
+    "name": "측풍 전이",
+    "description": "바깥 두 줄 / 최대 5칸 이동 · 출발점과 착지점 채색",
+    "method": "walk",
+    "paint": "ends"
+  },
+  {
+    "card_id": "move_slip_5",
+    "type": "MOVE",
+    "range": 6,
+    "shape": "outer",
+    "cost": 6,
+    "name": "신기루 통과",
+    "description": "바깥 두 줄 / 최대 6칸 이동 · 경로의 무주 타일만 채색",
+    "method": "walk",
+    "paint": "neutral"
+  }
+]

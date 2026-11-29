@@ -1,6 +1,7 @@
 import {
   formatRp,
   rankProgress,
+  rankGrade,
   tierLabel,
   tierMove,
   tierName,
@@ -12,6 +13,7 @@ import {
 } from '../services/rank';
 import '../styles/rank.css';
 
+const RANK_GRADES = ['D', 'C', 'B', 'A', 'S', 'SS', 'X', 'XX', 'L'];
 const PLACEMENT_LABELS = ['', '1위', '2위', '3위', '4위'];
 
 function changeClass(value: number): string {
@@ -19,14 +21,13 @@ function changeClass(value: number): string {
 }
 
 export function RankBadge({ tier, division = null, size = 'md' }: { tier: TierName; division?: number | null; size?: 'sm' | 'md' | 'lg' }) {
+  const grade = rankGrade(tier, division);
+  const cell = RANK_GRADES.indexOf(grade);
+  const position = `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 50}%`;
   return (
-    <span className={`rank-badge is-${tier.toLowerCase()} is-${size}`} title={tierLabel(tier, division)}>
-      <svg viewBox="0 0 40 44" aria-hidden="true">
-        <path className="rank-badge-shield" d="M20 2 L37 9 L35 27 C33 35 27 40 20 42 C13 40 7 35 5 27 L3 9 Z" />
-        {tier === 'CHALLENGER' ? <path className="rank-badge-mark" d="M9 18 L14 24 L20 12 L26 24 L31 18 L29 31 L11 31 Z" /> : null}
-        {tier === 'MASTER' ? <path className="rank-badge-mark" d="M12 30 L12 15 L20 24 L28 15 L28 30" /> : null}
-      </svg>
-      {division !== null ? <b>{division}</b> : null}
+    <span data-grade={grade} className={`rank-badge is-${tier.toLowerCase()} is-${size}`} title={tierLabel(tier, division)}>
+      <span className="rank-badge-art" role="img" aria-label={grade}
+        style={{ backgroundImage: 'url(art/ranks/paint-rush-ranks.png)', backgroundPosition: position }} />
     </span>
   );
 }
@@ -85,8 +86,8 @@ export function RankingTable({ entries, myUserId, emptyText }: { entries: Rankin
               {isMe ? <small>나</small> : null}
             </span>
             <span className="rank-row-tier">
-              <RankBadge tier={entry.tier} size="sm" />
-              {tierLabel(entry.tier)}
+              <RankBadge tier={entry.tier} division={Math.floor(entry.totalRp / 100) % 3 + 1} size="sm" />
+              {tierLabel(entry.tier,Math.floor(entry.totalRp / 100) % 3 + 1)}
             </span>
             <span className="rank-row-rp">{entry.totalRp.toLocaleString('ko-KR')} RP</span>
           </li>
@@ -128,7 +129,7 @@ export function MatchRankPanel({ state }: { state: MatchRankState }) {
     <aside className={`match-rank is-${state.status}${move ? ` is-move-${move}` : ''}`} aria-label="랭크 결과" aria-live="polite">
       <h2>RANK</h2>
       {state.status === 'unranked' ? (
-        <p className="match-rank-note">4인 경기만 랭크가 적용됩니다.<br />이번 경기는 랭크 미적용<br />골드·경험치 보상은 정상 지급됩니다.</p>
+        <p className="match-rank-note">{state.reason === 'practice_match' ? '연습 경기에서는 랭크와 보상이 적용되지 않습니다.' : <>4인 경기만 랭크가 적용됩니다.<br />이번 경기는 랭크 미적용<br />골드·경험치 보상은 정상 지급됩니다.</>}</p>
       ) : state.status === 'pending' ? (
         <p className="match-rank-note">RP 정산 확인 중…</p>
       ) : state.status === 'error' ? (

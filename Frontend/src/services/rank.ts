@@ -216,27 +216,27 @@ export async function loadChallengers(token: AuthToken, request: typeof fetch = 
 
 export function tierLabel(name: TierName | null, divisionValue: number | null = null): string {
   if (!name) return '';
-  return divisionValue === null ? TIER_LABELS[name] : `${TIER_LABELS[name]} ${divisionValue}`;
+  return rankGrade(name, divisionValue);
 }
 
 export function rankProgress(rank: MyRank): RankProgress {
   if (rank.tier === 'CHALLENGER') {
-    return { percent: null, label: `챌린저 ${rank.rankingPosition}위 / 상위 ${CHALLENGER_LIMIT}위 경쟁 중` };
+    return { percent: null, label: `L · ${rank.rankingPosition}위 / 상위 ${CHALLENGER_LIMIT}위 경쟁 중` };
   }
   if (rank.tier === 'MASTER') {
     if (rank.rpToNext === null) {
       const position = rank.rankingPosition === null ? '' : ` · 현재 ${rank.rankingPosition}위`;
-      return { percent: 100, label: `챌린저 RP 조건 달성 · 상위 ${CHALLENGER_LIMIT}위 진입 필요${position}` };
+      return { percent: 100, label: `L RP 조건 달성 · 상위 ${CHALLENGER_LIMIT}위 진입 필요${position}` };
     }
     return {
       percent: Math.max(0, Math.min(100, ((MASTER_SPAN - rank.rpToNext) / MASTER_SPAN) * 100)),
-      label: `Challenger 최소 조건까지 ${rank.rpToNext} RP`,
+      label: `L 최소 조건까지 ${rank.rpToNext} RP`,
     };
   }
   if (rank.rpToNext === null) return { percent: null, label: '' };
   return {
     percent: Math.max(0, Math.min(100, DIVISION_SPAN - rank.rpToNext)),
-    label: `${tierLabel(rank.nextTier, rank.nextDivision)}까지 ${rank.rpToNext} RP`,
+    label: `${tierLabel(rank.nextTier, rank.nextDivision)===tierLabel(rank.tier,rank.division)?"다음 세부 단계":tierLabel(rank.nextTier,rank.nextDivision)}까지 ${rank.rpToNext} RP`,
   };
 }
 
@@ -258,6 +258,9 @@ export function readRankSettlement(value: unknown): RankSettlementState {
   const roomId = text(data.room_id);
   const matchId = text(data.match_id);
   if (matchId !== roomId) throw new Error(BAD_RESPONSE);
+  if (data.applied === false && ['settlement_failed', 'not_settled'].includes(String(data.reason))) {
+    return { status: 'error', roomId, message: '랭크 정산을 아직 저장하지 못했습니다.' };
+  }
   if (data.applied === false) return { status: 'unranked', roomId, reason: text(data.reason) };
   if (data.applied !== true) throw new Error(BAD_RESPONSE);
   const legacy = data.tier_before === null && data.tier_after === null;
@@ -298,4 +301,11 @@ export function tierMove(settlement: RankSettlement): TierMove | null {
 
 export function tierName(name: TierName, divisionValue: number | null): string {
   return divisionValue === null ? name : `${name} ${divisionValue}`;
+}
+
+
+export function rankGrade(tier: TierName, division: number | null = null) {
+  if(tier==='BRONZE') return division===3?'C':'D';
+  if(tier==='DIAMOND') return division===3?'X':'SS';
+  return {SILVER:'B',GOLD:'A',PLATINUM:'S',MASTER:'XX',CHALLENGER:'L'}[tier];
 }

@@ -1,4 +1,5 @@
 import { cardName, type ServerCard } from '../services/cards';
+import CardArtwork from './CardArtwork';
 
 const SHAPES: Record<string, string> = {
   move_dash: 'M8 32h44M36 16l16 16-16 16M9 19h17M9 45h17',
@@ -14,7 +15,7 @@ export function CardGlyph({ id }: { id: string }) {
 export default function CardFace({ id, card }: { id: string; card?: ServerCard }) {
   return <span className={`ui-card-face is-${!card ? 'unknown' : card.type === 'ATTACK' ? 'attack' : 'move'}`}>
     <span className="ui-card-top"><span>{!card ? '정보 없음' : card.type === 'ATTACK' ? '공격' : '이동'}</span><b aria-label={card ? `코스트 ${card.cost}` : '코스트 정보 없음'}>{card?.cost ?? '—'}</b></span>
-    <CardGlyph id={id} />
+    <CardArtwork id={id} cost={card?.cost}/>
     <strong className="ui-card-name">{cardName(id)}</strong>
   </span>;
 }

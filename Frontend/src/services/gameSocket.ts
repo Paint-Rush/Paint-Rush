@@ -1,3 +1,4 @@
+import type {RoomColorizer} from "../types/game";
 import type { MatchPhase, MatchPlayer, MatchSession, Point, RoomPlayer, RoomSnapshot, RoomStatus, ServerMessage } from '../types/game';
 import { readRankSettlement } from './rank.ts';
 import { readRewardSettlement } from './reward.ts';
@@ -38,6 +39,10 @@ function integer(value: unknown, min = 0): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= min ? value : fail();
 }
 
+function decimal(value: unknown, min = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fail();
+}
+
 function count(value: unknown): number | null {
   return value === undefined || value === null ? null : integer(value);
 }
@@ -66,6 +71,7 @@ function matchPlayer(value: unknown): MatchPlayer {
     spawn: point(player.spawn),
     characterId: text(player.character_id),
     characterName: optionalText(player.character_name),
+    ...(player.is_bot === true ? { isBot: true } : {}),
     ultimateId: optionalText(player.ultimate_id),
     ultimateName: optionalText(player.ultimate_name),
   };
@@ -82,6 +88,8 @@ function roomPlayer(value: unknown, now: number): RoomPlayer {
   const player = record(value);
   const knockedOut = player.knocked_out === undefined ? false : flag(player.knocked_out);
   const respawnSeconds = count(player.respawn_remaining_seconds) ?? 0;
+  const stunned = player.stunned === undefined ? false : flag(player.stunned);
+  const stunSeconds = count(player.stun_remaining_seconds) ?? 0;
   return {
     ...matchPlayer(player),
     position: point(player.position),
@@ -92,6 +100,23 @@ function roomPlayer(value: unknown, now: number): RoomPlayer {
     maxHp: player.max_hp === undefined || player.max_hp === null ? null : integer(player.max_hp, 1),
     knockedOut,
     respawnAt: knockedOut ? now + respawnSeconds * 1000 : null,
+    stunned,
+    stunnedUntil: stunned ? now + stunSeconds * 1000 : null,
+  };
+}
+
+function readNpcAppearance(value: unknown): string {
+  return typeof value === 'string' && /^character_0[1-4]$/.test(value) ? value : 'character_01';
+}
+
+function readColorizer(value: unknown): RoomColorizer | null {
+  if (value === null || value === undefined) return null;
+  const data = record(value);
+  return {
+    id: data.npc_id === undefined ? 1 : integer(data.npc_id, 1),
+    x: integer(data.x), y: integer(data.y),
+    hp: integer(data.hp), maxHp: integer(data.max_hp, 1),
+    invincible: flag(data.invincible), appearance: readNpcAppearance(data.appearance),
   };
 }
 
@@ -104,7 +129,7 @@ export function readRoomState(message: ServerMessage, now = Date.now()): RoomSna
   const ids = new Set(players.map((player) => player.userId));
   const owners = message.tile_owners;
   if (!Array.isArray(owners) || owners.length !== height
-    || owners.some((row) => !Array.isArray(row) || row.length !== width || row.some((owner) => owner !== null && !ids.has(owner as number)))) fail();
+    || owners.some((row) => !Array.isArray(row) || row.length !== width || row.some((owner) => owner !== null && owner !== -1 && !ids.has(owner as number)))) fail();
   const hand = message.my_hand;
   if (!Array.isArray(hand)) fail();
   return {
@@ -117,11 +142,23 @@ export function readRoomState(message: ServerMessage, now = Date.now()): RoomSna
     myHand: hand.map(text),
     myNextCard: optionalText(message.my_next_card),
     myUltimateUsed: flag(message.my_ultimate_used),
+    myUltimateCharge: message.my_ultimate_charge === undefined ? undefined : Math.min(100,integer(message.my_ultimate_charge)),
     tileOwners: (owners as (number | null)[][]).map((row) => [...row]),
     startedAt: optionalText(message.started_at),
     readyRemainingSeconds: integer(message.ready_remaining_seconds),
     remainingSeconds: integer(message.remaining_seconds),
     maxCost: integer(message.max_cost, 1),
+    pendingBombs: Array.isArray(message.pending_bombs) ? message.pending_bombs.map(value => {
+      const bomb = record(value);
+      if (!Array.isArray(bomb.positions)) fail();
+      return { userId: integer(bomb.user_id, 1), positions: bomb.positions.map(point),
+        detonateAt: now + decimal(bomb.detonate_in_seconds) * 1000 };
+    }) : [],
+    colorizer: readColorizer(message.colorizer),
+    ...(message.is_solo === true ? { isSolo: true } : {}),
+    colorizers: Array.isArray(message.colorizers)
+      ? message.colorizers.map(readColorizer).filter((npc): npc is RoomColorizer => npc !== null)
+      : undefined,
   };
 }
 
@@ -232,15 +269,17 @@ export class GameSocket {
       : { type: 'card_use', hand_index: handIndex });
   }
 
-  castUltimate(target?: { x: number; y: number }): boolean {
+  castUltimate(target?: { x: number; y: number }, direction?: 'N' | 'E' | 'S' | 'W'): boolean {
     const { phase, room, userId } = this.state;
-    if (phase !== 'started' || !room || (room.status !== 'PLAYING' && room.status !== 'DEATHMATCH') || room.myUltimateUsed) return false;
+    if (phase !== 'started' || !room || (room.status !== 'PLAYING' && room.status !== 'DEATHMATCH') || (room.myUltimateCharge !== undefined ? room.myUltimateCharge < 100 : room.myUltimateUsed)) return false;
     const self = room.players.find((player) => player.userId === userId);
     if (!self || !self.alive || self.knockedOut) return false;
     if (target && (!Number.isSafeInteger(target.x) || !Number.isSafeInteger(target.y))) return false;
-    return this.send(target
-      ? { type: 'ultimate_use', target_x: target.x, target_y: target.y }
-      : { type: 'ultimate_use' });
+    return this.send({
+      type: 'ultimate_use',
+      ...(target ? { target_x: target.x, target_y: target.y } : {}),
+      ...(direction ? { direction } : {}),
+    });
   }
 
   sync(): boolean {
@@ -415,6 +454,12 @@ export class GameSocket {
     if (room) this.update({ room: { ...room, ...change(room) } });
   }
 
+  private updateAttackerCharge(message: ServerMessage) {
+    if (message.attacker_id !== this.state.userId || message.attacker_ultimate_charge === undefined) return;
+    const charge = Math.min(100, integer(message.attacker_ultimate_charge));
+    this.updateRoom(() => ({ myUltimateCharge: charge, myUltimateUsed: charge < 100 }));
+  }
+
   private updatePlayer(userId: number, change: (player: RoomPlayer) => Partial<RoomPlayer>): void {
     this.updateRoom((room) => ({ players: room.players.map((player) => player.userId === userId ? { ...player, ...change(player) } : player) }));
   }
@@ -520,7 +565,7 @@ export class GameSocket {
         const tiles = message.tiles.map((item) => {
           const tile = record(item);
           if (!('new_owner' in tile)) fail();
-          return { x: integer(tile.x), y: integer(tile.y), owner: tile.new_owner === null ? null : integer(tile.new_owner, 1) };
+          return { x: integer(tile.x), y: integer(tile.y), owner: tile.new_owner === null ? null : tile.new_owner === -1 ? -1 : integer(tile.new_owner, 1) };
         });
         this.updateRoom((room) => {
           const tileOwners = room.tileOwners.map((row) => [...row]);
@@ -532,19 +577,27 @@ export class GameSocket {
       }
       case 'player_damaged': {
         const userId = integer(message.user_id, 1);
-        integer(message.attacker_id, 1);
+        if(message.attacker_id !== -1)integer(message.attacker_id, 1);
         const hp = integer(message.hp);
         const maxHp = integer(message.max_hp, 1);
         if (!this.sameRoom(message)) return true;
         this.updatePlayer(userId, () => ({ hp, maxHp }));
+        if (message.attacker_id === -1) this.updateRoom(room => {
+          const id = message.npc_id ?? 1;
+          const npcs = room.colorizers ?? (room.colorizer ? [room.colorizer] : []);
+          return { colorizers: npcs.map(npc => npc.id === id ? {
+            ...npc, attackSequence: (npc.attackSequence ?? 0) + 1, attackTargetId: userId,
+          } : npc) };
+        });
         return true;
       }
       case 'player_knocked_out': {
         const userId = integer(message.user_id, 1);
-        integer(message.attacker_id, 1);
+        if(message.attacker_id !== -1)integer(message.attacker_id, 1);
         const respawnAt = this.now() + integer(message.respawn_remaining_seconds) * 1000;
         if (!this.sameRoom(message)) return true;
         this.updatePlayer(userId, () => ({ hp: 0, alive: false, knockedOut: true, respawnAt }));
+        this.updateAttackerCharge(message);
         return true;
       }
       case 'player_respawned': {
@@ -554,6 +607,47 @@ export class GameSocket {
         const position: Point = [integer(message.x), integer(message.y)];
         if (!this.sameRoom(message)) return true;
         this.updatePlayer(userId, () => ({ hp, maxHp, position, alive: true, knockedOut: false, respawnAt: null }));
+        return true;
+      }
+      case 'player_stunned': {
+        const userId = integer(message.user_id, 1);
+        if(message.attacker_id !== -1)integer(message.attacker_id, 1);
+        const stunSeconds = decimal(message.stun_seconds);
+        const stunnedUntil = this.now() + stunSeconds * 1000;
+        if (!this.sameRoom(message)) return true;
+        this.updatePlayer(userId, () => ({ stunned: true, stunnedUntil }));
+        return true;
+      }
+      case 'player_unstunned': {
+        const userId = integer(message.user_id, 1);
+        if (!this.sameRoom(message)) return true;
+        this.updatePlayer(userId, () => ({ stunned: false, stunnedUntil: null }));
+        return true;
+      }
+      case 'ultimate_bomb_armed': {
+        const userId = integer(message.user_id, 1);
+        if (!Array.isArray(message.positions)) fail();
+        const positions = message.positions.map(point);
+        const detonateAt = this.now() + decimal(message.detonate_in_seconds) * 1000;
+        if (!this.sameRoom(message)) return true;
+        this.updateRoom((room) => ({ pendingBombs: [...room.pendingBombs, { userId, positions, detonateAt }] }));
+        return true;
+      }
+      case 'ultimate_bomb_exploded': {
+        const userId = integer(message.user_id, 1);
+        if (!Array.isArray(message.positions)) fail();
+        message.positions.map(point);
+        if (!this.sameRoom(message)) return true;
+        this.updateRoom((room) => {
+          const index = room.pendingBombs.findIndex(bomb => bomb.userId === userId);
+          return { pendingBombs: room.pendingBombs.filter((_, position) => position !== index) };
+        });
+        return true;
+      }
+      case 'ultimate_charge': {
+        const charge=integer(message.charge);
+        if(charge>100)fail();
+        if(this.sameRoom(message))this.updateRoom(()=>({myUltimateCharge:charge,myUltimateUsed:charge<100}));
         return true;
       }
       case 'ultimate_activated': {
@@ -569,7 +663,40 @@ export class GameSocket {
           tiles.forEach(point);
         }
         if (!this.sameRoom(message)) return true;
-        if (userId === this.state.userId) this.updateRoom(() => ({ myUltimateUsed: true }));
+        if (userId === this.state.userId) this.updateRoom(() => ({ myUltimateUsed: true, myUltimateCharge: this.state.room?.myUltimateCharge===undefined?undefined:0 }));
+        return true;
+      }
+      case 'npc_spawned':
+      case 'npc_activated':
+      case 'npc_moved':
+      case 'npc_damaged':
+      case 'npc_defeated': {
+        if (!this.sameRoom(message)) return true;
+        const id = message.npc_id === undefined ? 1 : integer(message.npc_id, 1);
+        const current = this.state.room;
+        const npcs = current?.colorizers ?? (current?.colorizer ? [current.colorizer] : []);
+        let next = npcs;
+        switch (message.type) {
+          case 'npc_spawned': {
+            const npc = readColorizer({ ...message, invincible: true })!;
+            next = [...npcs.filter(value => value.id !== id), npc];
+            break;
+          }
+          case 'npc_activated':
+            next = npcs.map(npc => npc.id === id ? { ...npc, invincible: false } : npc);
+            break;
+          case 'npc_moved':
+            next = npcs.map(npc => npc.id === id ? { ...npc, x: integer(message.x), y: integer(message.y) } : npc);
+            break;
+          case 'npc_damaged':
+            next = npcs.map(npc => npc.id === id ? { ...npc, hp: integer(message.hp), maxHp: integer(message.max_hp, 1) } : npc);
+            break;
+          case 'npc_defeated':
+            next = npcs.filter(npc => npc.id !== id);
+            break;
+        }
+        this.updateRoom(() => ({ colorizers: next, colorizer: next[0] ?? null }));
+        if (message.type === 'npc_defeated') this.updateAttackerCharge(message);
         return true;
       }
       case 'player_disconnected':
@@ -611,7 +738,7 @@ export class GameSocket {
         if (new Set(results.map((row) => row.userId)).size !== results.length || !results.some((row) => row.userId === winnerId)) fail();
         const roomId = message.room_id === undefined ? this.state.roomId : text(message.room_id);
         if (this.state.result && this.state.result.roomId === roomId) return true;
-        this.update({ phase: this.state.roomId === null ? phase : 'finished', remainingSeconds: 0, result: { roomId, winnerId, results } });
+        this.update({ phase: this.state.roomId === null ? phase : 'finished', remainingSeconds: 0, result: { roomId, winnerId, results, ...(typeof message.winner_name === 'string' ? { winnerName: message.winner_name } : {}) } });
         this.updateRoom(() => ({ status: 'FINISHED', remainingSeconds: 0 }));
         return true;
       }

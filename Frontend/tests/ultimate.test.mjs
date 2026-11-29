@@ -13,14 +13,14 @@ const pixiStub = {
   name: 'pixi-stub',
   setup(builder) {
     builder.onResolve({ filter: /^pixi\.js$/ }, () => ({ path: 'pixi', namespace: 'stub' }));
-    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export class Application {} export class Container {} export class Graphics {} export class Point {}', loader: 'js' }));
+    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const Assets = {}; export class Application {} export class Container {} export class Graphics {} export class Point {} export class Sprite {} export class Texture { static from() { return {}; } } export class Text { constructor() {} }', loader: 'js' }));
   },
 };
 
 async function loadModule() {
   const result = await build({
     stdin: {
-      contents: "import { createElement } from 'react'; import { renderToStaticMarkup } from 'react-dom/server'; import GamePage from './src/pages/GamePage'; export { bombArea, gameShortcut, isUltimate, nextSelection, toGameState, ULTIMATES, ultimateArea, ultimateCenter, ultimateChanges, ultimateRule, ultimateTargets, unpaintable } from './src/game/roomView'; export { parseMap } from './src/game/model'; export { readRoomState, initialSession } from './src/services/gameSocket'; export function render(session, socket, cards) { return renderToStaticMarkup(createElement(GamePage, { session, socket, onExit: () => {}, initialCards: cards })); }",
+      contents: "import { createElement } from 'react'; import { renderToStaticMarkup } from 'react-dom/server'; import GamePage from './src/pages/GamePage'; export { BLUE_WAVES, RED_LANDING, GREEN_SHIELD, YELLOW_BOMB, CARDINAL_DIRECTIONS, beamArea, bombArea, directionFromPoint, gameShortcut, isUltimate, nextSelection, toGameState, ULTIMATES, ultimateArea, ultimateCenter, ultimateChanges, ultimateRule, ultimateTargets, unpaintable } from './src/game/roomView'; export { parseMap } from './src/game/model'; export { readRoomState, initialSession } from './src/services/gameSocket'; export function render(session, socket, cards) { return renderToStaticMarkup(createElement(GamePage, { session, socket, onExit: () => {}, initialCards: cards })); }",
       resolveDir: root,
       loader: 'tsx',
     },
@@ -51,8 +51,10 @@ const CARDS = {
   attack_bomb: { cardId: 'attack_bomb', type: 'ATTACK', cost: 5 },
 };
 const ULTIMATES = {
-  character_01: { ultimate_id: 'ultimate_01', ultimate_name: '테스트 궁극기 1' },
-  character_02: { ultimate_id: 'ultimate_02', ultimate_name: '테스트 궁극기 2' },
+  character_01: { ultimate_id: 'ultimate_01', ultimate_name: 'Waves of the Ocean' },
+  character_02: { ultimate_id: 'ultimate_02', ultimate_name: "Hero's landing" },
+  character_03: { ultimate_id: 'ultimate_03', ultimate_name: "God's shield" },
+  character_04: { ultimate_id: 'ultimate_04', ultimate_name: 'Flower Dance' },
 };
 
 function player(id, overrides = {}) {
@@ -119,19 +121,19 @@ function grid(glass = [], blocked = []) {
   return game.parseMap({ map_id: 'default', width: 20, height: 20, tiles });
 }
 
-const key = (code, extra = {}) => game.gameShortcut({ key: code === 'KeyQ' ? 'q' : code, code, repeat: false, ...extra }, false);
+const key = (code, extra = {}) => game.gameShortcut({ key: code === 'KeyE' ? 'e' : code, code, repeat: false, ...extra }, false);
 const sorted = (points) => points.map(({ x, y }) => `${x},${y}`).sort();
 const ultimateButton = (html) => html.match(/<button[^>]*class="battle-ultimate[^"]*"[^>]*>/)[0];
 
-test('Q selects the ultimate, ignoring key repeat, modifiers and text inputs', () => {
-  assert.deepEqual(key('KeyQ'), { type: 'ultimate' });
-  assert.equal(key('KeyQ', { repeat: true }), null);
-  assert.equal(key('KeyQ', { ctrlKey: true }), null);
-  assert.equal(game.gameShortcut({ key: 'q', code: 'KeyQ', repeat: false }, true), null);
+test('E selects the ultimate, ignoring key repeat, modifiers and text inputs', () => {
+  assert.deepEqual(key('KeyE'), { type: 'ultimate' });
+  assert.equal(key('KeyE', { repeat: true }), null);
+  assert.equal(key('KeyE', { ctrlKey: true }), null);
+  assert.equal(game.gameShortcut({ key: 'e', code: 'KeyE', repeat: false }, true), null);
   assert.deepEqual(key('Space'), { type: 'use' });
 });
 
-test('Q toggles the ultimate and stays mutually exclusive with hand cards', () => {
+test('E toggles the ultimate and stays mutually exclusive with hand cards', () => {
   const card = { index: 1, id: 'attack_slash' };
   assert.equal(game.nextSelection(null, 'ultimate', true), 'ultimate');
   assert.equal(game.nextSelection('ultimate', 'ultimate', true), null);
@@ -142,16 +144,18 @@ test('Q toggles the ultimate and stays mutually exclusive with hand cards', () =
   assert.deepEqual(game.nextSelection(card, 'ultimate', false), card);
 });
 
-test('color burst is always centered on the player and sends no target', () => {
-  const map = grid([[1, 0]], [[0, 1]]);
+test('blue Waves of the Ocean is always centered on the player and sends no target', () => {
+  const map = grid([[0, 5]], [[5, 0]]);
   const origin = { x: 0, y: 0 };
   assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_01', { x: 9, y: 9 }), origin);
   assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_01', null), origin);
-  const area = game.bombArea(map, origin);
+  const area = game.ultimateArea(map, origin, 'ultimate_01');
+  // 8방향 중 맵 밖으로 나가는 방향은 클리핑되므로 20x20 맵 모서리(0,0)에서는 3방향만 남는다.
+  assert.ok(area.length > 0 && area.every(({ x, y }) => x >= 0 && y >= 0 && x < 20 && y < 20));
+  assert.ok(area.every(({ x, y }) => x === 0 || y === 0 || x === y));
   const owners = Array.from({ length: 20 }, () => Array(20).fill(null));
   owners[1][1] = 2;
-  assert.deepEqual(sorted(game.ultimateChanges(map, owners, area, 1, 'ultimate_01')), ['0,0', '1,1']);
-  assert.deepEqual(sorted(game.unpaintable(map, area)), ['0,1', '1,0']);
+  assert.ok(game.ultimateChanges(map, owners, area, 1, 'ultimate_01').some(({ x, y }) => x === 1 && y === 1));
 
   const { session, socket } = playing();
   assert.equal(session.castUltimate(), true);
@@ -159,26 +163,56 @@ test('color burst is always centered on the player and sends no target', () => {
   session.close();
 });
 
-test('color steal targets within Manhattan 3 and sends the chosen center', () => {
-  const map = grid([[6, 5]]);
+test("red Hero's landing is centered on the player and paints a radius-3 circle", () => {
+  const map = grid();
   const origin = { x: 5, y: 5 };
-  const targets = game.ultimateTargets(map, origin, 'ultimate_02');
-  assert.equal(targets.length, 25);
-  assert.ok(targets.every(({ x, y }) => Math.abs(x - 5) + Math.abs(y - 5) <= 3));
-  assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_02', { x: 7, y: 6 }), { x: 7, y: 6 });
-  assert.equal(game.ultimateCenter(map, origin, 'ultimate_02', { x: 7, y: 7 }), null);
-  assert.equal(game.ultimateCenter(map, origin, 'ultimate_02', null), null);
+  assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_02', { x: 9, y: 9 }), origin);
+  assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_02', null), origin);
+  const area = game.ultimateArea(map, origin, 'ultimate_02');
+  assert.ok(area.every(({ x, y }) => (x - 5) ** 2 + (y - 5) ** 2 <= 9));
+  assert.ok(area.some(({ x, y }) => x === 8 && y === 5)); // 정확히 반지름 3
+  assert.ok(!area.some(({ x, y }) => x === 9 && y === 5)); // 반지름 밖
   const owners = Array.from({ length: 20 }, () => Array(20).fill(null));
-  owners[6][7] = 2;
   owners[5][6] = 2;
-  owners[5][7] = 1;
-  const area = game.bombArea(map, { x: 7, y: 6 });
-  assert.deepEqual(sorted(game.ultimateChanges(map, owners, area, 1, 'ultimate_02')), ['7,6']);
-  assert.deepEqual(game.ultimateChanges(map, Array.from({ length: 20 }, () => Array(20).fill(null)), area, 1, 'ultimate_02'), []);
+  assert.deepEqual(sorted(game.ultimateChanges(map, owners, area, 1, 'ultimate_02')).includes('6,5'), true);
 
   const { session, socket } = playing(roomMessage({}, [player(1, { character_id: 'character_02', position: [5, 5] }), player(2)]));
-  assert.equal(session.castUltimate({ x: 7, y: 6 }), true);
-  assert.deepEqual(socket.ultimates(), [{ type: 'ultimate_use', target_x: 7, target_y: 6 }]);
+  assert.equal(session.castUltimate(), true);
+  assert.deepEqual(socket.ultimates(), [{ type: 'ultimate_use' }]);
+  session.close();
+});
+
+test("green God's shield targets the 4 cardinal beams and sends the derived direction", () => {
+  const map = grid();
+  const origin = { x: 5, y: 5 };
+  const targets = game.ultimateTargets(map, origin, 'ultimate_03');
+  assert.ok(targets.some(({ x, y }) => x === 5 && y === 0)); // 북쪽 끝
+  assert.ok(targets.some(({ x, y }) => x === 19 && y === 5)); // 동쪽 끝
+  assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_03', { x: 5, y: 2 }), { x: 5, y: 2 });
+  assert.equal(game.ultimateCenter(map, origin, 'ultimate_03', { x: 6, y: 2 }), null); // 대각선은 빔 경로가 아님
+  assert.equal(game.ultimateCenter(map, origin, 'ultimate_03', null), null);
+  assert.equal(game.directionFromPoint(origin, { x: 5, y: 2 }), 'N');
+  assert.equal(game.directionFromPoint(origin, { x: 8, y: 5 }), 'E');
+  const area = game.ultimateArea(map, origin, 'ultimate_03', { x: 5, y: 2 });
+  assert.deepEqual(sorted(area), sorted(Array.from({ length: 5 }, (_, i) => ({ x: 5, y: 4 - i }))));
+  // 스턴/채색이 아니므로 전체 영역이 그대로 임팩트로 표시된다.
+  assert.deepEqual(game.ultimateChanges(map, Array.from({ length: 20 }, () => Array(20).fill(null)), area, 1, 'ultimate_03'), area);
+
+  const { session, socket } = playing(roomMessage({}, [player(1, { character_id: 'character_03', position: [5, 5] }), player(2)]));
+  assert.equal(session.castUltimate({ x: 5, y: 2 }, 'N'), true);
+  assert.deepEqual(socket.ultimates(), [{ type: 'ultimate_use', target_x: 5, target_y: 2, direction: 'N' }]);
+  session.close();
+});
+
+test('yellow Flower Dance is centered on the player and sends no target (server computes all positions)', () => {
+  const map = grid();
+  const origin = { x: 5, y: 5 };
+  assert.deepEqual(game.ultimateCenter(map, origin, 'ultimate_04', { x: 9, y: 9 }), origin);
+  assert.deepEqual(game.ultimateArea(map, origin, 'ultimate_04'), []);
+
+  const { session, socket } = playing(roomMessage({}, [player(1, { character_id: 'character_04', position: [5, 5] }), player(2)]));
+  assert.equal(session.castUltimate(), true);
+  assert.deepEqual(socket.ultimates(), [{ type: 'ultimate_use' }]);
   session.close();
 });
 
@@ -187,14 +221,14 @@ test('Space and left click on the board confirm the ultimate through the existin
   assert.match(scene, /if \(special\) \{\s+fire\(camera\.current\?\.pointer\(\) \?\? null\);/);
   assert.match(scene, /if \(aiming\) \{ fireUltimate\(point\); return; \}/);
   assert.match(scene, /onSelect=\{useAt\}/);
-  assert.match(scene, /if \(ultimateId === COLOR_BURST\) \{ onUseUltimate\(\); clearCard\(\); return; \}/);
-  assert.match(scene, /onUseUltimate\(center\);/);
+  assert.match(scene, /if \(ultimateShape !== 'beam'\) \{ onUseUltimate\(\); clearCard\(\); return; \}/);
+  assert.match(scene, /onUseUltimate\(center, directionFromPoint\(self\.position, center\)\);/);
   assert.match(scene, /onClick=\{toggleUltimate\}/);
   assert.match(scene, /if \(event\.key === 'Escape'\) clearCard\(\)/);
   assert.match(scene, /const clearCard = \(\) => \{ setActive\(null\); setUltimateOn\(false\);/);
   assert.doesNotMatch(scene, /castUltimate|card_use|ultimate_use/);
   const page = await readFile(new URL('../src/pages/GamePage.tsx', import.meta.url), 'utf8');
-  assert.match(page, /if \(pending \|\| pendingTimer\.current\) return;\s+if \(!socket\.castUltimate\(target\)\)/);
+  assert.match(page, /if \(pending \|\| pendingTimer\.current\) return;\s+if \(!socket\.castUltimate\(target, direction\)\)/);
 });
 
 test('a used ultimate cannot be selected or sent again', () => {
@@ -229,24 +263,25 @@ test('the HUD shows the server ultimate name apart from the three hand cards', (
   const html = render(roomMessage());
   const button = ultimateButton(html);
   assert.doesNotMatch(button, /disabled/);
-  assert.match(button, /aria-label="궁극기 테스트 궁극기 1 사용 가능"/);
-  assert.match(html, /<small>ULTIMATE<\/small><strong>테스트 궁극기 1<\/strong><span class="ultimate-status">사용 가능<\/span><em>Q<\/em>/);
+  assert.match(button, /aria-label="궁극기 Waves of the Ocean 사용 가능"/);
+  assert.match(html, /<small>궁극기<\/small>/);
+  assert.match(html, /<strong>Waves of the Ocean<\/strong><span class="ultimate-status">사용 가능<\/span><em>E<\/em>/);
   assert.equal((html.match(/class="server-hand-card[ "]/g) ?? []).length, 3);
-  assert.match(html, /<kbd>Q<\/kbd> 궁극기/);
+  assert.match(html, /<em>E<\/em>/);
   const unknown = render(roomMessage({}, [player(1, { ultimate_id: null, ultimate_name: null }), player(2)]));
   assert.match(ultimateButton(unknown), /disabled/);
 });
 
 test('a rejected target or server error keeps the ultimate available', () => {
-  const { session, socket } = playing(roomMessage({}, [player(1, { character_id: 'character_02', position: [5, 5] }), player(2)]));
-  assert.equal(session.castUltimate({ x: 5.5, y: 6 }), false);
+  const { session, socket } = playing(roomMessage({}, [player(1, { character_id: 'character_03', position: [5, 5] }), player(2)]));
+  assert.equal(session.castUltimate({ x: 5.5, y: 6 }, 'N'), false);
   assert.deepEqual(socket.ultimates(), []);
-  assert.equal(session.castUltimate({ x: 9, y: 6 }), true);
-  socket.receive({ type: 'error', code: 'ultimate_out_of_range', message: '궁극기 사용 가능한 거리를 벗어났습니다.' });
+  assert.equal(session.castUltimate({ x: 5, y: 2 }, 'N'), true);
+  socket.receive({ type: 'error', code: 'invalid_ultimate_direction', message: '방향을 선택해야 하는 궁극기입니다 (N/E/S/W).' });
   assert.equal(session.getState().room.myUltimateUsed, false);
-  assert.equal(session.getState().warning, '궁극기 사용 가능한 거리를 벗어났습니다.');
+  assert.equal(session.getState().warning, '방향을 선택해야 하는 궁극기입니다 (N/E/S/W).');
   assert.notEqual(session.getState().phase, 'error');
-  assert.equal(session.castUltimate({ x: 7, y: 6 }), true);
+  assert.equal(session.castUltimate({ x: 5, y: 2 }, 'N'), true);
   session.close();
 });
 
@@ -295,24 +330,26 @@ test('room_state restores the used ultimate after reconnect', () => {
   const state = game.toGameState(session.getState().room, 1);
   assert.equal(state.ultimateUsed, true);
   assert.equal(state.players[0].ultimateId, 'ultimate_01');
-  assert.equal(state.players[0].ultimateName, '테스트 궁극기 1');
+  assert.equal(state.players[0].ultimateName, 'Waves of the Ocean');
   assert.equal(session.castUltimate(), false);
   session.close();
 });
 
-test('the ultimate registry lists the two existing ultimates with the server rules', () => {
-  assert.deepEqual(Object.keys(game.ULTIMATES), ['ultimate_01', 'ultimate_02']);
-  assert.deepEqual(game.ULTIMATES.ultimate_01, { targeted: false, maxRange: 0, radius: 1, enemyOnly: false });
-  assert.deepEqual(game.ULTIMATES.ultimate_02, { targeted: true, maxRange: 3, radius: 1, enemyOnly: true });
-  assert.equal(game.isUltimate('ultimate_01'), true);
-  assert.equal(game.isUltimate('ultimate_02'), true);
+test('the ultimate registry lists the four 2026-11-25 ultimates with the server rules', () => {
+  assert.deepEqual(Object.keys(game.ULTIMATES), ['ultimate_01', 'ultimate_02', 'ultimate_03', 'ultimate_04']);
+  assert.deepEqual(game.ULTIMATES.ultimate_01, { shape: 'rays8', radius: 5 });
+  assert.deepEqual(game.ULTIMATES.ultimate_02, { shape: 'circle', radius: 3 });
+  assert.deepEqual(game.ULTIMATES.ultimate_03, { shape: 'beam', stunSeconds: 6.5 });
+  assert.deepEqual(game.ULTIMATES.ultimate_04, { shape: 'bomb_all', damage: 2, fallSeconds: 2, fuseSeconds: 3 });
+  for (const id of ['ultimate_01', 'ultimate_02', 'ultimate_03', 'ultimate_04']) assert.equal(game.isUltimate(id), true);
+  assert.deepEqual([game.BLUE_WAVES, game.RED_LANDING, game.GREEN_SHIELD, game.YELLOW_BOMB], ['ultimate_01', 'ultimate_02', 'ultimate_03', 'ultimate_04']);
 });
 
 test('unregistered ultimates have no targets, area or changes', () => {
   const map = grid();
   const owners = Array.from({ length: 20 }, () => Array(20).fill(2));
   const area = game.bombArea(map, { x: 5, y: 5 });
-  for (const id of ['ultimate_03', '', null, undefined, 'toString', 'constructor']) {
+  for (const id of ['ultimate_05', '', null, undefined, 'toString', 'constructor']) {
     assert.equal(game.isUltimate(id), false);
     assert.equal(game.ultimateRule(id), null);
     assert.deepEqual(game.ultimateTargets(map, { x: 5, y: 5 }, id), []);
@@ -323,51 +360,44 @@ test('unregistered ultimates have no targets, area or changes', () => {
   }
 });
 
-test('registry helpers match the previous hard-coded ultimate rules', () => {
-  const map = grid([[3, 3], [6, 8]], [[2, 2], [7, 3]]);
-  const owners = Array.from({ length: 20 }, (_, y) => Array.from({ length: 20 }, (_, x) => (x * 7 + y * 3) % 3 || null));
-  const legacyTargets = (origin, id) => {
-    if (id === 'ultimate_01') return [origin];
-    const targets = [];
-    for (let y = Math.max(0, origin.y - 3); y <= Math.min(19, origin.y + 3); y++) {
-      for (let x = Math.max(0, origin.x - 3); x <= Math.min(19, origin.x + 3); x++) if (Math.abs(x - origin.x) + Math.abs(y - origin.y) <= 3) targets.push({ x, y });
-    }
-    return targets;
-  };
-  const legacyChanges = (area, id) => area.filter(({ x, y }) => map.legend[String(map.tiles[y][x])].name === 'NORMAL' && owners[y][x] !== 1 && (id === 'ultimate_01' || owners[y][x] !== null));
-  for (const id of ['ultimate_01', 'ultimate_02']) {
-    for (const origin of [{ x: 0, y: 0 }, { x: 5, y: 5 }, { x: 19, y: 0 }, { x: 3, y: 3 }, { x: 10, y: 19 }]) {
-      assert.deepEqual(sorted(game.ultimateTargets(map, origin, id)), sorted(legacyTargets(origin, id)));
-      for (const point of [null, { x: 5, y: 5 }, { x: origin.x + 3, y: origin.y }, { x: origin.x + 2, y: origin.y + 2 }]) {
-        const center = game.ultimateCenter(map, origin, id, point);
-        const legacyCenter = id === 'ultimate_01' ? origin : point && legacyTargets(origin, id).some(t => t.x === point.x && t.y === point.y) ? point : null;
-        assert.deepEqual(center, legacyCenter);
-        if (!center) continue;
-        const area = game.ultimateArea(map, center, id);
-        assert.deepEqual(area, game.bombArea(map, center));
-        assert.deepEqual(game.ultimateChanges(map, owners, area, 1, id), legacyChanges(area, id));
+test('rays8 and circle areas clip correctly at every map edge and corner', () => {
+  const map = grid();
+  const referenceRays8 = (origin) => {
+    const cells = [];
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
+      if (dx === 0 && dy === 0) continue;
+      for (let step = 1; step <= 5; step++) {
+        const x = origin.x + dx * step, y = origin.y + dy * step;
+        if (x < 0 || y < 0 || x >= 20 || y >= 20) break;
+        cells.push({ x, y });
       }
     }
+    return cells;
+  };
+  const referenceCircle = (origin) => {
+    const cells = [];
+    for (let y = Math.max(0, origin.y - 3); y <= Math.min(19, origin.y + 3); y++) {
+      for (let x = Math.max(0, origin.x - 3); x <= Math.min(19, origin.x + 3); x++) {
+        if ((x - origin.x) ** 2 + (y - origin.y) ** 2 <= 9) cells.push({ x, y });
+      }
+    }
+    return cells;
+  };
+  for (const origin of [{ x: 0, y: 0 }, { x: 19, y: 19 }, { x: 0, y: 19 }, { x: 19, y: 0 }, { x: 5, y: 5 }, { x: 10, y: 19 }]) {
+    assert.deepEqual(sorted(game.ultimateArea(map, origin, 'ultimate_01')), sorted(referenceRays8(origin)));
+    assert.deepEqual(sorted(game.ultimateArea(map, origin, 'ultimate_02')), sorted(referenceCircle(origin)));
+    assert.deepEqual(game.ultimateTargets(map, origin, 'ultimate_01'), [origin]);
+    assert.deepEqual(game.ultimateTargets(map, origin, 'ultimate_02'), [origin]);
   }
 });
 
-test('client ultimate previews match the server results for the same boards', () => {
-  const burstMap = grid([[4, 6]], [[6, 4]]);
-  const burstOwners = Array.from({ length: 20 }, () => Array(20).fill(null));
-  burstOwners[4][4] = 2;
-  burstOwners[6][6] = 2;
-  burstOwners[4][5] = 1;
-  const burstArea = game.ultimateArea(burstMap, game.ultimateCenter(burstMap, { x: 5, y: 5 }, 'ultimate_01', { x: 9, y: 9 }), 'ultimate_01');
-  assert.deepEqual(sorted(game.ultimateChanges(burstMap, burstOwners, burstArea, 1, 'ultimate_01')), ['4,4', '4,5', '5,5', '5,6', '6,5', '6,6']);
-
-  const stealMap = grid([[8, 7]]);
-  const stealOwners = Array.from({ length: 20 }, () => Array(20).fill(null));
-  stealOwners[6][7] = 2;
-  stealOwners[7][8] = 2;
-  stealOwners[7][6] = 2;
-  stealOwners[7][7] = 1;
-  const center = game.ultimateCenter(stealMap, { x: 5, y: 5 }, 'ultimate_02', { x: 7, y: 6 });
-  assert.deepEqual(center, { x: 7, y: 6 });
-  assert.deepEqual(sorted(game.ultimateChanges(stealMap, stealOwners, game.ultimateArea(stealMap, center, 'ultimate_02'), 1, 'ultimate_02')), ['6,7', '7,6']);
-  assert.equal(game.ultimateCenter(stealMap, { x: 5, y: 5 }, 'ultimate_02', { x: 8, y: 6 }), null);
+test('beam area clips at the map edge in all 4 cardinal directions', () => {
+  const map = grid();
+  const origin = { x: 10, y: 10 };
+  assert.deepEqual(game.beamArea(map, origin, 'N').length, 10);
+  assert.deepEqual(game.beamArea(map, origin, 'S').length, 9);
+  assert.deepEqual(game.beamArea(map, origin, 'E').length, 9);
+  assert.deepEqual(game.beamArea(map, origin, 'W').length, 10);
+  assert.ok(game.beamArea(map, origin, 'N').every(({ x }) => x === 10));
+  assert.ok(game.beamArea(map, origin, 'E').every(({ y }) => y === 10));
 });

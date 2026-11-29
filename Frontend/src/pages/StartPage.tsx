@@ -5,17 +5,17 @@ import '../styles/start.css';
 
 // Background planes, then four independently animated character cutouts.
 const PLANES = [
-  { id: 'sky', src: 'background.png', weight: 0.08, duration: 22, drift: 0.6 },
-  { id: 'city', src: 'background.png', weight: 0.3, duration: 18, drift: 0.38 },
-  { id: 'arena', src: 'background.png', weight: 0.7, duration: 16, drift: 0.24 },
-  { id: 'lens-upper', src: '../main-screen-v4.png', weight: 1.25, duration: 12, drift: 0.8 },
-  { id: 'lens-lower', src: '../main-screen-v4.png', weight: 2, duration: 10, drift: 1 },
+  { id: 'sky', src: 'background.png', weight: 0.32, duration: 22, drift: 0.95 },
+  { id: 'city', src: 'background.png', weight: 0.65, duration: 18, drift: 0.85 },
+  { id: 'arena', src: 'background.png', weight: 1.25, duration: 16, drift: 0.75 },
+  { id: 'lens-upper', src: '../main-screen-v4.png', weight: 1.9, duration: 12, drift: 1.2 },
+  { id: 'lens-lower', src: '../main-screen-v4.png', weight: 2.8, duration: 10, drift: 1.5 },
 ] as const;
 const CHARACTERS = [
-  { id: 'yellow', weight: 0.55, duration: 5.8, drift: 1.5, tilt: 0.9 },
-  { id: 'green', weight: 0.85, duration: 7.1, drift: 0.4, tilt: 0.4 },
-  { id: 'red', weight: 1.3, duration: 6.4, drift: 0.65, tilt: 0.6 },
-  { id: 'blue', weight: 1.65, duration: 5.3, drift: 0.85, tilt: 0.75 },
+  { id: 'yellow', weight: 1.05, duration: 5.8, drift: 2.15, tilt: 1.1 },
+  { id: 'green', weight: 1.45, duration: 7.1, drift: 1.1, tilt: 0.65 },
+  { id: 'red', weight: 2.15, duration: 6.4, drift: 1.55, tilt: 0.85 },
+  { id: 'blue', weight: 2.65, duration: 5.3, drift: 1.8, tilt: 1 },
 ] as const;
 
 function motionStyle(weight: number, duration: number, drift: number, index: number, tilt = 0): CSSProperties {
@@ -42,7 +42,7 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
     let frame = 0;
     let previous = 0;
     const requestTick = () => {
-      if (!frame && !preference.matches && !document.hidden) {
+      if (!frame && !preference.matches && document.documentElement.dataset.motion !== 'reduced' && !document.hidden) {
         previous = performance.now();
         frame = requestAnimationFrame(tick);
       }
@@ -60,8 +60,8 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
       previous = now;
       current.x += (target.x - current.x) * easing;
       current.y += (target.y - current.y) * easing;
-      scene.style.setProperty('--pointer-x', `${(current.x * 1).toFixed(4)}%`);
-      scene.style.setProperty('--pointer-y', `${(current.y * 0.65).toFixed(4)}%`);
+      scene.style.setProperty('--pointer-x', `${(current.x * 1.15).toFixed(4)}%`);
+      scene.style.setProperty('--pointer-y', `${(current.y * 0.85).toFixed(4)}%`);
       if (Math.abs(target.x - current.x) + Math.abs(target.y - current.y) > 0.001) {
         frame = requestAnimationFrame(tick);
       }
@@ -80,6 +80,7 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', sync);
     preference.addEventListener('change', sync);
+    window.addEventListener('paint-rush-preferences', sync);
     sync();
     return () => {
       cancelAnimationFrame(frame);
@@ -88,6 +89,7 @@ export default function StartPage({ onStart }: { onStart: () => void }) {
       window.removeEventListener('blur', reset);
       document.removeEventListener('visibilitychange', sync);
       preference.removeEventListener('change', sync);
+      window.removeEventListener('paint-rush-preferences', sync);
     };
   }, []);
 

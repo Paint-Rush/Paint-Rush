@@ -24,15 +24,6 @@
 .match-ink-b { background-image: url('../../public/art/ink/splat-yellow.png'); width: 22vw; height: 22vw; right: -6vw; bottom: -6vw; transform: rotate(-16deg); }
 
 /* -- waiting / queue -- */
-.match-page.is-waiting .match-dots {
-  position: fixed !important;
-  left: 50% !important;
-  top: calc(50% - 128px) !important;
-  width: auto !important;
-  height: auto !important;
-  transform: translateX(-50%);
-}
-
 .match-page.is-waiting .match-queue {
   position: fixed !important;
   left: 50% !important;
@@ -42,28 +33,28 @@
   transform: translate(-50%, -50%);
 }
 
-.match-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.match-loading {
+  display: block;
+  inline-size: min(100%, 240px);
+  block-size: 8px;
+  margin: 2px auto;
+  border: 1px solid #c4dfde70;
+  border-radius: 4px;
+  color: #78cdd5;
+  background: #112c36;
+  overflow: hidden;
+  appearance: none;
 }
-
-.match-dots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--ink-blue);
-  animation: match-dot 1.2s steps(1, end) infinite;
+.match-loading::-webkit-progress-bar { background: #112c36; }
+.match-loading:indeterminate {
+  background: linear-gradient(90deg, transparent 0%, #78cdd5 45%, #f1e9c6 55%, transparent 100%) no-repeat #112c36;
+  background-size: 40% 100%;
+  animation: match-loading-travel 1.75s ease-in-out infinite alternate;
 }
-
-.match-dots i:nth-child(2) { animation-delay: 0.4s; }
-.match-dots i:nth-child(3) { animation-delay: 0.8s; }
-
-@keyframes match-dot {
-  0%, 66% { opacity: 1; }
-  67%, 100% { opacity: 0; }
-}
+.match-loading:indeterminate::-webkit-progress-bar { background: transparent; }
+@keyframes match-loading-travel { from { background-position: -65% 50%; } to { background-position: 165% 50%; } }
+@media (prefers-reduced-motion: reduce) { .match-loading:indeterminate { animation: none; background-position: center; } }
+html[data-motion=reduced] .match-loading:indeterminate { animation: none; background-position: center; }
 
 /* -- shared card -- */
 .match-card {

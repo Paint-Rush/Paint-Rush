@@ -1,3 +1,4 @@
+import type {RoomColorizer} from "../types/game";
 export type Phase = 'lobby' | 'queue' | 'ready' | 'playing' | 'deathmatch' | 'finished';
 export type Color = 'RED' | 'BLUE' | 'GREEN' | 'YELLOW';
 export const COLORS: Record<Color, string> = { RED: '#ef5964', BLUE: '#459cf4', GREEN: '#76c969', YELLOW: '#efc94f' };
@@ -14,6 +15,7 @@ export interface Player {
   tiles: number; painted: number; kills: number; cardsUsed: number; costUsed: number;
   queueOrder: number; xpGained?: number; rank?: number; deaths?: number;
   hp?: number | null; maxHp?: number | null; knockedOut?: boolean; respawnAt?: number | null;
+  stunned?: boolean; stunMs?: number; stunnedUntil?: number | null;
   ultimateId?: string | null; ultimateName?: string | null;
 }
 export interface GameState {
@@ -21,11 +23,15 @@ export interface GameState {
   owners: (number | null)[][]; remainingMs: number; readyMs: number;
   queueMs: number; receivedAt: number; winnerId?: number;
   nextCard?: string | null; maxCost?: number; authoritative?: boolean; inputReady?: boolean;
+  colorizer?:RoomColorizer|null;
+  colorizers?:RoomColorizer[];
   ultimateUsed?: boolean;
+  ultimateCharge?: number;
   /** Local preview draw queue. Never read from or applied to a live server game. */
   previewQueue?: string[];
   cardCosts?: Record<string, number>;
   previewAction?: { id: number; cardId: string; tiles: Point[]; from: Point; to: Point };
+  pendingBombs?: { userId: number; positions: Point[]; detonateAt: number }[];
 }
 export function formatTime(ms: number) {
   const seconds = Math.max(0, Math.ceil(ms / 1000));

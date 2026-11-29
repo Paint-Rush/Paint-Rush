@@ -166,7 +166,7 @@ test('slash marks glass and blocked neighbours separately from valid targets', (
   assert.deepEqual(keys(view.slashBlocked(map, { x: 0, y: 0 })), []);
 });
 
-test('bomb preview clips the 3x3 area and marks only opponent normal tiles as changing', () => {
+test('bomb preview clips the 3x3 area and marks unowned and opponent normal tiles as changing', () => {
   const tiles = Array.from({ length: 20 }, () => Array(20).fill('NORMAL'));
   tiles[1][1] = 'GLASS';
   const map = view.parseMap({ map_id: 'default', width: 20, height: 20, tiles });
@@ -182,7 +182,7 @@ test('bomb preview clips the 3x3 area and marks only opponent normal tiles as ch
   assert.deepEqual(keys(view.bombHits(map, owners, corner, 1)), ['0,0', '0,1']);
   assert.equal(view.bombArea(map, { x: 5, y: 5 }).length, 9);
   assert.equal(view.bombArea(map, { x: 19, y: 10 }).length, 6);
-  assert.deepEqual(view.bombHits(map, owners, view.bombArea(map, { x: 10, y: 10 }), 1), []);
+  assert.equal(view.bombHits(map, owners, view.bombArea(map, { x: 10, y: 10 }), 1).length, 9);
 });
 
 test('number keys select the matching hand index and toggle like a click', () => {
@@ -208,18 +208,16 @@ test('Space uses the card and R recenters, ignoring key repeat and text inputs',
   assert.equal(view.gameShortcut({ key: 'r', code: 'KeyR', repeat: true }, false), null);
 });
 
-test('Space reuses the click path with the tile under the pointer, and R keeps the old recenter', async () => {
+test('Space uses the tile under the pointer and R restores automatic follow', async () => {
   const scene = await readFile(new URL('../src/game/BattleScene.tsx', import.meta.url), 'utf8');
   assert.match(scene, /const point = hasCard \? camera\.current\?\.pointer\(\) : null;\s+if \(point\) use\(point\);/);
   assert.match(scene, /onSelect=\{useAt\}/);
   assert.deepEqual(scene.match(/onUseCard\([^)]*\)/g), ['onUseCard(index: number, target?: Point)', 'onUseCard(active.index, point)']);
   assert.match(scene, /window\.removeEventListener\('keydown', press\); window\.removeEventListener\('keyup', release\);/);
-  assert.match(scene, /<kbd>R<\/kbd> 내 위치/);
   const canvas = await readFile(new URL('../src/game/GameCanvas.tsx', import.meta.url), 'utf8');
   assert.match(canvas, /hovered\.current = \(\) => last \? pointAt\(last\) : null;/);
   assert.match(canvas, /const exit = \(\) => \{ last = null; leave\(\); \};/);
   assert.match(canvas, /const local = world\.toLocal\(/);
-  assert.match(canvas, /event\.code !== 'KeyR' \|\| event\.repeat/);
-  assert.match(canvas, /camera\.current\.center\(\{ x: \(self\.position\.x \+ 0\.5\) \* TILE, y: \(self\.position\.y \+ 0\.5\) \* TILE \}\);\s+leave\(\);/);
+  assert.match(canvas, /event\.code === 'KeyR' && !event\.repeat\) setOverview\(false\)/);
   assert.doesNotMatch(canvas, /event\.code !== 'Space'/);
 });

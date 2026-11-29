@@ -1,7 +1,13 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { hubRequest } from './services/hub';
+import SceneAudio from './components/SceneAudio';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import DeveloperTools, {type DeveloperMode} from './components/DeveloperTools';
 import type { AuthToken } from './services/auth';
 import { GameSocket, gameSocketUrl, type SocketLike } from './services/gameSocket';
 import ScreenTransition from './components/ScreenTransition';
+import HubPage from './pages/HubPage';
+import type { HubSection } from './services/hub';
+import './services/preferences';
 import StartPage from './pages/StartPage';
 import AuthPage from './pages/AuthPage';
 import LobbyPage from './pages/LobbyPage';
@@ -30,9 +36,24 @@ export default function App() {
   const [isSelectingCharacter, setIsSelectingCharacter] = useState(false);
   const [isRanking, setIsRanking] = useState(false);
   const [isEditingDeck, setIsEditingDeck] = useState(false);
+  const [hubSection, setHubSection] = useState<HubSection | null>(null);
   const [matchCharacterId, setMatchCharacterId] = useState<string | null>(null);
   const [gameSocket] = useState(() => new GameSocket((url) => new WebSocket(url) as unknown as SocketLike, gameSocketUrl(window.location)));
   const match = useSyncExternalStore(gameSocket.subscribe, gameSocket.getState);
+
+  function developerEnter(next: AuthToken, mode: DeveloperMode, characterId: string) {
+    gameSocket.close();
+    setIsStarted(true); setToken(next); setHubSection(null); setIsRanking(false); setIsEditingDeck(false);
+    setIsSelectingCharacter(mode === 'queue'); setMatchCharacterId(mode === 'queue' ? characterId : null);
+    if (mode === 'queue') gameSocket.start(next.access_token, characterId);
+    else gameSocket.resume(next.access_token);
+  }
+  function shell(page: ReactNode) {
+    const track=match.phase==='finished'||match.result?'result'
+      :match.room?.status==='DEATHMATCH'?'deathmatch'
+      :match.phase==='started'?'battle':(matchCharacterId!==null||match.room?.status==='READY')?'matching':'menu';
+    return <><SceneAudio track={track} muffled={isStarted && (!token || hubSection === "settings")}/>{page}<DeveloperTools token={token} onEnter={developerEnter} inRoom={match.roomId !== null} /></>;
+  }
 
   function goLobby() {
     setIsSelectingCharacter(false);
@@ -43,6 +64,23 @@ export default function App() {
     if (!token) return;
     setMatchCharacterId(characterId);
     gameSocket.start(token.access_token, characterId);
+  }
+
+  async function startSolo(characterId: string) {
+    if (!token) return;
+    await hubRequest<{room_id: string}>('/api/solo', token, {
+      method: 'POST', body: JSON.stringify({ character_id: characterId }),
+    });
+    gameSocket.close();
+    gameSocket.resume(token.access_token);
+  }
+
+  async function leaveSolo() {
+    if (!token) return;
+    await hubRequest<{left: boolean}>('/api/solo/leave', token, { method: 'POST' });
+    gameSocket.close();
+    goLobby();
+    gameSocket.resume(token.access_token);
   }
 
   function login(next: AuthToken) {
@@ -70,7 +108,7 @@ export default function App() {
   }, [match.phase, matchCharacterId]);
 
   if (!isStarted) {
-    return (
+    return shell(
       <ScreenTransition screenKey="start" depth={SCREEN_DEPTH.start}>
         <StartPage onStart={() => setIsStarted(true)} />
       </ScreenTransition>
@@ -78,7 +116,7 @@ export default function App() {
   }
 
   if (!token) {
-    return (
+    return shell(
       <ScreenTransition screenKey="auth" depth={SCREEN_DEPTH.auth}>
         <AuthPage onLogin={login} onBack={() => setIsStarted(false)} />
       </ScreenTransition>
@@ -91,7 +129,7 @@ export default function App() {
     && (match.phase === 'started' || match.phase === 'finished' || (match.phase === 'error' && match.room.status !== 'READY'));
 
   if (inResult) {
-    return (
+    return shell(
       <ScreenTransition screenKey="result" depth={SCREEN_DEPTH.result}>
         <ResultPage session={match} socket={gameSocket} onLeft={finishResult} />
       </ScreenTransition>
@@ -99,15 +137,15 @@ export default function App() {
   }
 
   if (inGame) {
-    return (
+    return shell(
       <ScreenTransition screenKey="game" depth={SCREEN_DEPTH.game}>
-        <GamePage session={match} socket={gameSocket} onExit={leaveGame} />
+        <GamePage session={match} socket={gameSocket} onExit={leaveGame} onSoloExit={match.room?.isSolo ? leaveSolo : undefined} />
       </ScreenTransition>
     );
   }
 
   if ((isSelectingCharacter && matchCharacterId !== null) || inRoom || match.error?.code === 'game_aborted') {
-    return (
+    return shell(
       <ScreenTransition screenKey="matching" depth={SCREEN_DEPTH.matching}>
         <MatchmakingPage
           session={match}
@@ -121,15 +159,17 @@ export default function App() {
   }
 
   if (isSelectingCharacter) {
-    return (
+    return shell(
       <ScreenTransition screenKey="character" depth={SCREEN_DEPTH.character}>
-        <CharacterSelectPage token={token} confirmedCharacterId={matchCharacterId} onHome={goLobby} onPlay={startMatch} />
+        <CharacterSelectPage token={token} confirmedCharacterId={matchCharacterId} onHome={goLobby} onPlay={startMatch} onSolo={startSolo} />
       </ScreenTransition>
     );
   }
 
+  if (hubSection) return shell(<ScreenTransition screenKey={hubSection} depth={3}><HubPage key={hubSection} section={hubSection} token={token} onBack={() => setHubSection(null)} onDeck={() => { setHubSection(null); setIsEditingDeck(true); }} /></ScreenTransition>);
+
   if (isRanking) {
-    return (
+    return shell(
       <ScreenTransition screenKey="ranking" depth={SCREEN_DEPTH.ranking}>
         <RankingPage token={token} onBack={() => setIsRanking(false)} />
       </ScreenTransition>
@@ -137,20 +177,21 @@ export default function App() {
   }
 
   if (isEditingDeck) {
-    return (
+    return shell(
       <ScreenTransition screenKey="deck" depth={SCREEN_DEPTH.deck}>
         <DeckPage token={token} onBack={() => setIsEditingDeck(false)} />
       </ScreenTransition>
     );
   }
 
-  return (
+  return shell(
     <ScreenTransition screenKey="lobby" depth={SCREEN_DEPTH.lobby}>
       <LobbyPage
         token={token}
         onGame={() => setIsSelectingCharacter(true)}
         onRanking={() => setIsRanking(true)}
         onDeck={() => setIsEditingDeck(true)}
+        onHub={setHubSection}
         onLogout={() => { gameSocket.close(); goLobby(); setIsRanking(false); setToken(null); }}
       />
     </ScreenTransition>

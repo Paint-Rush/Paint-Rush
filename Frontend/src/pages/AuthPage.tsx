@@ -1,9 +1,26 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { submitAuthForm, type AuthToken } from '../services/auth';
 import * as sfx from '../game/sfx';
 import '../styles/auth.css';
 
 export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthToken) => void; onBack: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (document.hidden || preference.matches || document.documentElement.dataset.motion === 'reduced') videoRef.current?.pause();
+      else void videoRef.current?.play().catch(() => {});
+    };
+    sync();
+    preference.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('paint-rush-preferences', sync);
+    return () => {
+      preference.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('paint-rush-preferences', sync);
+    };
+  }, []);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -62,6 +79,8 @@ export default function AuthPage({ onLogin, onBack }: { onLogin: (token: AuthTok
 
   return (
     <main className="auth-page">
+      <video className="auth-gameplay" ref={videoRef} src="art/gameplay-login.webm" muted loop playsInline aria-hidden="true" />
+      <div className="auth-gameplay-shade" aria-hidden="true" />
       <div className="auth-ink auth-ink-a" aria-hidden="true" />
       <div className="auth-ink auth-ink-b" aria-hidden="true" />
       <button className="auth-back" type="button" disabled={isLoading} onClick={() => { sfx.uiClick(); onBack(); }}>← 처음으로</button>

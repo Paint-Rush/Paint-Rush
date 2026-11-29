@@ -27,13 +27,27 @@ export function setSfxVolume(value: number): void {
 }
 
 let ctx: AudioContext | null = null;
+let output: GainNode | null = null;
+let soundSequence = 0;
+export function sfxSequence(): number { return soundSequence; }
 let noiseBuffer: AudioBuffer | null = null;
 
 function audioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
-  if (!ctx) ctx = new Ctor();
+  if (!ctx) {
+    ctx = new Ctor();
+    output = ctx.createGain();
+    output.gain.value = 1.65;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.knee.value = 4;
+    limiter.ratio.value = 10;
+    limiter.attack.value = .004;
+    limiter.release.value = .13;
+    output.connect(limiter).connect(ctx.destination);
+  }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
@@ -59,6 +73,7 @@ interface ToneSpec {
 function tone({ freq, duration, type = 'square', peak = 0.18, glideTo, delay = 0 }: ToneSpec): void {
   const context = audioContext();
   if (!context || readVolume() <= 0) return;
+  soundSequence++;
   const start = context.currentTime + delay;
   const osc = context.createOscillator();
   osc.type = type;
@@ -71,7 +86,7 @@ function tone({ freq, duration, type = 'square', peak = 0.18, glideTo, delay = 0
   gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, amount), start + Math.min(0.02, duration / 4));
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   osc.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(output ?? context.destination);
   osc.start(start);
   osc.stop(start + duration + 0.02);
 }
@@ -89,6 +104,7 @@ function ensureNoiseBuffer(context: AudioContext): AudioBuffer {
 function noiseBurst(duration: number, peak = 0.2, filterFreq = 1200, delay = 0): void {
   const context = audioContext();
   if (!context || readVolume() <= 0) return;
+  soundSequence++;
   const start = context.currentTime + delay;
   const source = context.createBufferSource();
   source.buffer = ensureNoiseBuffer(context);
@@ -102,7 +118,7 @@ function noiseBurst(duration: number, peak = 0.2, filterFreq = 1200, delay = 0):
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   source.connect(filter);
   filter.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(output ?? context.destination);
   source.start(start);
   source.stop(start + duration + 0.02);
 }
@@ -115,6 +131,7 @@ function arpeggio(freqs: number[], step: number, type: OscillatorType = 'square'
 function whoosh(duration: number, peak: number, freqFrom: number, freqTo: number, delay = 0): void {
   const context = audioContext();
   if (!context || readVolume() <= 0) return;
+  soundSequence++;
   const start = context.currentTime + delay;
   const source = context.createBufferSource();
   source.buffer = ensureNoiseBuffer(context);
@@ -130,7 +147,7 @@ function whoosh(duration: number, peak: number, freqFrom: number, freqTo: number
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   source.connect(filter);
   filter.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(output ?? context.destination);
   source.start(start);
   source.stop(start + duration + 0.02);
 }
@@ -167,3 +184,23 @@ export const bombExploded = () => { noiseBurst(0.4, 0.26, 1400); tone({ freq: 90
 // ---- 결과 ----
 export const victory = () => arpeggio([392, 494, 587, 784, 988], 0.1, 'square', 0.18);
 export const defeat = () => arpeggio([392, 330, 262, 196], 0.14, 'sawtooth', 0.14);
+
+export const uiPurchase = () => {
+  tone({ freq: 523, duration: .16, type: 'sine', peak: .08 });
+  tone({ freq: 659, duration: .19, type: 'sine', peak: .07, delay: .08 });
+  tone({ freq: 1047, duration: .3, type: 'sine', peak: .065, delay: .16 });
+};
+
+export const finalCount = (seconds: number) =>
+  tone({ freq: seconds <= 3 ? 930 : 680, duration: .11, type: 'triangle', peak: .14, glideTo: seconds <= 3 ? 690 : 540 });
+
+export function combatImpact(incoming: boolean) {
+  noiseBurst(.12, incoming ? .26 : .19, incoming ? 1200 : 2900);
+  tone({ freq: incoming ? 165 : 220, duration: .15, type: 'triangle', peak: .22, glideTo: 80 });
+  tone({ freq: incoming ? 410 : 710, duration: .07, type: 'sine', peak: .13, delay: .026 });
+}
+
+export function ultimateCredit() {
+  tone({ freq: 440, duration: .14, type: 'triangle', peak: .13, glideTo: 625 });
+  tone({ freq: 810, duration: .18, type: 'sine', peak: .12, delay: .09 });
+}

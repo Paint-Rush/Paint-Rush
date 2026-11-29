@@ -8,7 +8,7 @@ import { MatchRankPanel } from '../components/RankWidgets';
 import { MatchRewardPanel } from '../components/RewardWidgets';
 import * as sfx from '../game/sfx';
 import '../styles/result.css';
-import { CHARACTER_ILLUSTRATIONS } from '../assets/characters';
+import { COLORS, type Color } from '../game/model';
 
 const COLOR_NAMES: Record<string, string> = { RED: '빨강', BLUE: '파랑', GREEN: '초록', YELLOW: '노랑' };
 const STATS: { key: keyof GameResultRow; label: string }[] = [
@@ -21,11 +21,12 @@ const STATS: { key: keyof GameResultRow; label: string }[] = [
 
 interface ResultPageProps {
   session: MatchSession;
-  socket: Pick<GameSocket, 'onEvent' | 'leaveRoom' | 'retry'>;
+  socket: Pick<GameSocket, 'onEvent' | 'leaveRoom' | 'retry'> & Partial<Pick<GameSocket, 'sync'>>;
   onLeft: () => void;
 }
 
 function playerName(player: MatchPlayer | undefined, userId: number) {
+  if (player?.isBot) return `AI ${player.characterName ?? player.characterId}`;
   return player ? player.characterName ?? player.characterId : `플레이어 ${userId}`;
 }
 
@@ -38,9 +39,20 @@ function Silhouette() {
   );
 }
 
+function ResultAvatar({ player }: { player?: MatchPlayer }) {
+  const index = ['character_01', 'character_02', 'character_03', 'character_04'].indexOf(player?.characterId ?? '');
+  if (index < 0) return <Silhouette />;
+  return <span className="result-profile-art" aria-hidden="true" style={{
+    backgroundImage: 'url(art/character-select/portraits.png)',
+    backgroundPosition: `${index % 2 * 100}% ${Math.floor(index / 2) * 100}%`,
+  }} />;
+}
+
 export default function ResultPage({ session, socket, onLeft }: ResultPageProps) {
   const [exit, setExit] = useState<ResultExitState>({ leaving: false, message: '' });
   const [celebrating, setCelebrating] = useState<string | null>(null);
+  const [shownWinner, setShownWinner] = useState<string | null>(null);
+  const [retryAvailable, setRetryAvailable] = useState(false);
   const [notice, setNotice] = useState('');
   const flow = useRef<ResultExit | null>(null);
   const left = useRef(onLeft);
@@ -72,6 +84,13 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
   }
 
   const result = session.result && session.result.roomId === session.roomId ? session.result : null;
+  const resultId = result?.roomId ?? null;
+  useEffect(() => {
+    if (!resultId) return;
+    const timer = window.setTimeout(() => setShownWinner(resultId), 3200);
+    const settlementTimer = window.setTimeout(() => setRetryAvailable(true), 4500);
+    return () => { window.clearTimeout(timer); window.clearTimeout(settlementTimer); };
+  }, [resultId]);
   const rankState = result ? matchRankState(session.rankSettlement, result.roomId) : null;
   const rewardState = result ? matchRewardState(session.rewardSettlement, result.roomId) : null;
   const celebrationId = celebrationMatch(rewardState);
@@ -83,6 +102,13 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
   const rows = result ? [...result.results].sort((a, b) => a.rank - b.rank) : null;
   const mine = rows?.find((row) => row.userId === session.userId) ?? null;
   const winner = result ? players.get(result.winnerId) : undefined;
+  const winnerName = result ? (result.winnerName ?? playerName(winner, result.winnerId)) : '';
+  const announcing = Boolean(resultId && shownWinner !== resultId);
+  const ink = winner ? COLORS[winner.color as Color] : '#d7b86e';
+  const retrySettlement = Boolean(socket.sync && session.connected && (
+    rankState?.status === 'error' || rewardState?.status === 'error' ||
+    retryAvailable && (rankState?.status === 'pending' || rewardState?.status === 'pending')
+  ));
   const winnerRow = rows?.find((row) => row.userId === result?.winnerId) ?? null;
   const tied = rows !== null && rows.length > 1 && rows[0].paintedTiles !== null && rows[0].paintedTiles === rows[1].paintedTiles;
   const outcome = !rows ? '결과 집계 중' : mine ? (mine.isWinner ? 'WIN' : 'LOSE') : '경기 종료';
@@ -99,16 +125,21 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
   const message = exit.message || notice || (session.error?.message ?? (lost && !reconnecting ? '게임 서버 연결이 끊겼습니다. 다시 연결하면 결과를 복원합니다.' : ''));
 
   return (
-    <main className={`result-page players-${entries.length}`}>
-      <div className="result-stage">
+    <main className={`result-page players-${entries.length}`} data-reveal={announcing ? 'announcing' : resultId ? 'revealed' : undefined} style={{ '--winner-ink': ink } as CSSProperties}>
+      {announcing && <section className="result-announcement" role="status" aria-label={`우승자 ${winnerName}`}>
+        <div className="result-paint" aria-hidden="true"><i/><i/><i/><i/></div>
+        <div className="result-announcement-title"><span>우승자</span><strong>{winnerName}</strong></div>
+      </section>}
+      <div className="result-stage" inert={announcing}>
         <div className="result-ink result-ink-a" aria-hidden="true" />
         <div className="result-ink result-ink-b" aria-hidden="true" />
+        <div className="result-paint" aria-hidden="true"><i/><i/><i/><i/></div>
 
         <header className="result-head tx-depth" style={{ '--tx-depth': 1.6 } as CSSProperties} aria-live="polite">
           <h1 className={`result-outcome is-${outcome === 'WIN' ? 'win' : outcome === 'LOSE' ? 'lose' : 'pending'}`} role="status">{outcome}</h1>
           <p className="result-sub">
             {rows
-              ? `${mine ? `내 순위 ${mine.rank}위 · ` : ''}승자 ${playerName(winner, result!.winnerId)}${tied ? ' · 점령 타일 동점, 서버 판정 우선순위 적용' : ''}`
+              ? `${mine ? `내 순위 ${mine.rank}위 · ` : ''}승자 ${winnerName}${tied ? ' · 점령 타일 동점, 서버 판정 우선순위 적용' : ''}`
               : '결과 집계 중…'}
           </p>
         </header>
@@ -122,13 +153,13 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
               const color = player?.color.toLowerCase() ?? 'none';
               return (
                 <li key={entry.userId} className={`result-row${isMe ? ' is-me' : ''}${row?.isWinner ? ' is-winner' : ''}`} data-user={entry.userId}>
-                  <span className={`result-avatar is-${color}`}>{player && CHARACTER_ILLUSTRATIONS[player.characterId] ? <img src={CHARACTER_ILLUSTRATIONS[player.characterId]} alt="" /> : <Silhouette />}</span>
+                  <span className={`result-avatar is-${color}`}><ResultAvatar player={player} /></span>
                   <div className="result-bar">
                     <strong className="result-rank">{row ? `${row.rank}위` : '…'}</strong>
                     <span className="result-who">
                       <b title={playerName(player, entry.userId)}>{playerName(player, entry.userId)}</b>
                       <small>
-                        {player ? `${COLOR_NAMES[player.color] ?? player.color} · ` : ''}플레이어 #{entry.userId}{isMe ? ' (나)' : ''}
+                        {player ? `${COLOR_NAMES[player.color] ?? player.color} · ` : ''}{player?.isBot ? 'AI' : `플레이어 #${entry.userId}`}{isMe ? ' (나)' : ''}
                       </small>
                     </span>
                     {row ? (
@@ -155,13 +186,13 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
             </svg>
             <h2>우승자</h2>
             <figure className={`result-portrait is-${winner?.color.toLowerCase() ?? 'none'}`}>
-              {result ? (winner && CHARACTER_ILLUSTRATIONS[winner.characterId] ? <img src={CHARACTER_ILLUSTRATIONS[winner.characterId]} alt="" /> : <Silhouette />) : <span className="result-wait">?</span>}
+              {result ? <ResultAvatar player={winner} /> : <span className="result-wait">?</span>}
             </figure>
             <p className="result-winner-name">
               {result ? (
                 <>
-                  <b title={playerName(winner, result.winnerId)}>{playerName(winner, result.winnerId)}</b>
-                  <small>플레이어 #{result.winnerId}{result.winnerId === session.userId ? ' (나)' : ''}{winnerRow?.paintedTiles != null ? ` · ${winnerRow.paintedTiles}칸` : ''}</small>
+                  <b title={winnerName}>{winnerName}</b>
+                  <small>{winner?.isBot ? 'AI' : `플레이어 #${result.winnerId}`}{result.winnerId === session.userId ? ' (나)' : ''}{winnerRow?.paintedTiles != null ? ` · ${winnerRow.paintedTiles}칸` : ''}</small>
                 </>
               ) : <small>결과 집계 중…</small>}
             </p>
@@ -173,6 +204,7 @@ export default function ResultPage({ session, socket, onLeft }: ResultPageProps)
 
         <footer className="result-foot">
           <div className="result-actions">
+            {retrySettlement && <button type="button" className="result-button" onClick={() => socket.sync?.()}>정산 다시 확인</button>}
             {lost && session.error?.code !== 'session_replaced' ? (
               <button type="button" className="result-button" onClick={reconnect} disabled={reconnecting}>{reconnecting ? '다시 연결 중…' : '다시 연결'}</button>
             ) : null}

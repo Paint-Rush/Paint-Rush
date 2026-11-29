@@ -33,9 +33,14 @@
 .battle-hp b { color: #c91c3d; letter-spacing: 1px; }
 .battle-hp em { font-style: normal; font-weight: 700; color: #62666a; }
 .battle-hp .knocked { opacity: .7; }
+.battle-hp .stunned { opacity: .85; }
 .knockout-banner { position: absolute; top: 12px; left: 16px; z-index: 5; display: flex; align-items: baseline; gap: 10px; padding: 6px 14px; background: #fffffff2; border: 1px solid #e5b0b6; border-radius: 4px; pointer-events: none; }
 .knockout-banner strong { color: #b41635; font-size: 18px; }
 .knockout-banner span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.knockout-banner.stun-banner { border-color: #bcd36b; }
+.knockout-banner.stun-banner strong { color: #5a7a10; }
+.knockout-banner.bomb-banner { top: 56px; border-color: #e8b370; }
+.knockout-banner.bomb-banner strong { color: #a85a00; }
 .battle-minimap { position: absolute; right: 16px; bottom: 12px; width: 152px; padding: 7px; border: 1px solid #bfc2c5; border-radius: 5px; background: #fff; box-shadow: 0 2px 10px #0000000a; z-index: 3; }
 .minimap-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 10px; color: #60656b; }
 .game-app .minimap-heading button { min-height: 0; padding: 1px 5px; border: 1px solid #dadcdf; border-radius: 3px; background: #fff; font-size: 13px; }
@@ -158,3 +163,28 @@
 @media (prefers-reduced-motion: reduce) {
   .game-app .battle-hand .server-hand-card, .game-app .battle-hand .battle-ultimate { transition: none; }
 }
+
+.battle-final-count {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  perspective: 1100px;
+}
+.battle-final-count b {
+  display: block;
+  color: #fff;
+  font: 800 clamp(80px, 18vmin, 240px)/1 'Rajdhani', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 0 #142632, 0 9px 25px #101f2fda;
+  animation: battle-count-flip .92s both;
+}
+@keyframes battle-count-flip {
+  0% { opacity: 0; transform: translateY(22px) rotateY(-360deg) scale(.52); animation-timing-function: cubic-bezier(.15,.72,.23,1); }
+  47% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(1.08); animation-timing-function: cubic-bezier(.25,.65,.28,1); }
+  72% { opacity: 1; transform: scale(1); }
+  100% { opacity: .82; transform: scale(.94); }
+}
+@media (prefers-reduced-motion: reduce) { .battle-final-count b { animation: none; } }

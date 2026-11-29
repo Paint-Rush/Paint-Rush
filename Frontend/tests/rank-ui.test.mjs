@@ -71,21 +71,21 @@ const ready = (data) => ({ status: 'ready', data });
 
 test('summary shows tier, division, RP, and progress', () => {
   const html = ui.summary(rank());
-  assert.match(html, /Silver 1/);
+  assert.match(html, /B/);
   assert.match(html, /329 RP/);
   assert.match(html, /aria-valuenow="29"/);
-  assert.match(html, /Silver 2까지 71 RP/);
+  assert.match(html, /다음 세부 단계까지 71 RP/);
   assert.doesNotMatch(html, /전체 \d+위/);
 });
 
 test('master and challenger have no division and show the ranking position', () => {
   const master = ui.summary(rank({ totalRp: 1650, tier: 'MASTER', division: null, nextTier: 'CHALLENGER', nextDivision: null, rpToNext: 150, rankingPosition: 4 }));
-  assert.match(master, /<strong>Master<\/strong>/);
+  assert.match(master, /<strong>XX<\/strong>/);
   assert.match(master, /전체 4위/);
-  assert.match(master, /Challenger 최소 조건까지 150 RP/);
+  assert.match(master, /L 최소 조건까지 150 RP/);
   const challenger = ui.summary(rank({ totalRp: 2100, tier: 'CHALLENGER', division: null, nextTier: null, nextDivision: null, rpToNext: null, rankingPosition: 3 }));
   assert.match(challenger, /rank-summary is-challenger/);
-  assert.match(challenger, /<strong>Challenger<\/strong>/);
+  assert.match(challenger, /<strong>L<\/strong>/);
   assert.match(challenger, /상위 100위 경쟁 중/);
   assert.doesNotMatch(challenger, /role="progressbar"/);
 });

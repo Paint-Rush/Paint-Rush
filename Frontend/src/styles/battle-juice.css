@@ -1,0 +1,346 @@
+/* Combat emphasis: larger tactile HUD, a single authored paint-burst moment. */
+.game-app .battle-scene{--battle-header:76px;--battle-hud:230px;grid-template-columns:minmax(160px,1fr) 86px minmax(420px,540px) minmax(190px,1fr);column-gap:20px;background:#112e3c;}
+.game-app .battle-timer{min-width:196px;min-height:67px;border:2px solid #efd691;border-top:0;border-radius:0 0 14px 14px;background:#153e4b;box-shadow:0 8px 24px #061e2c66;}
+.game-app .battle-timer strong{font-size:46px;font-weight:700;color:#fff6d9;}
+.game-app .battle-map{border:2px solid #b7d7d0;border-radius:14px;}
+.game-app .battle-player-info{display:flex;gap:6px;flex-wrap:wrap;max-width:55%;}
+.game-app .battle-player-info span{font-size:13px;padding:9px 12px;border-radius:6px;border:1px solid #b9d7d1;}
+.game-app .battle-hp{top:auto;bottom:54px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.game-app .battle-hp>span{min-width:120px;padding:7px 9px;border-radius:5px;border:1px solid #b7d7d05c;font-size:12px;}
+.game-app .battle-hp i{width:22px;height:22px;font-size:13px;}.game-app .battle-hp b{font-size:14px;}
+.game-app .battle-camera-tools button{min-height:46px;font-size:13px;border:1px solid #b9d7d1;border-radius:6px;box-shadow:0 4px 12px #061e2c44;transition:background .15s,transform .15s;}
+.game-app .battle-camera-tools button:hover{background:#315665;transform:translateY(-2px);}
+.game-app .battle-camera-tools button[aria-pressed=true]{background:#58634d;color:#fff3c4;}
+.game-app .battle-cost,.game-app .battle-coverage{max-width:300px;padding:18px;border:1px solid #a9cfc3;border-radius:10px;background:#1c4351;box-shadow:0 10px 24px #061e2c55;}
+.game-app .battle-cost .hand-heading{font-size:15px;}.game-app .battle-cost b{font-size:43px;}.game-app .ingame-cost-pips{height:18px;gap:4px;}
+.game-app .battle-scene .next-card{width:86px;padding:9px;border:1px solid #a9cfc3;border-radius:8px;background:#1c4351;}
+.game-app .next-card>span{font-size:11px;}.game-app .next-card>div{border-radius:4px;}.game-app .next-card b{font-size:28px;}.game-app .next-card strong{font-size:15px;}
+.game-app .battle-hand .server-hand-card{height:184px;max-width:127px;border:2px solid #fff5d7;border-radius:9px;box-shadow:0 12px 26px #061e2c88;}
+.game-app .battle-hand .server-hand-card>small{font-size:12px;}.game-app .battle-hand .server-hand-card>small>span{min-width:29px;height:29px;font-size:19px;border:1px solid #365c65;}
+.game-app .battle-hand .server-hand-card>strong{font-size:25px;bottom:33px;}.game-app .battle-hand .server-hand-card::before{inset:40px 9px 54px;}
+.game-app .battle-hand .server-hand-card kbd{min-width:25px;height:21px;font-size:14px;}
+.game-app .battle-hand .server-hand-card.active-card{outline:3px solid #ffd15e;outline-offset:4px;box-shadow:0 18px 34px #061e2c88;}
+.game-app .battle-hand .battle-ultimate{height:166px;flex-basis:108px;border:2px solid #8caaa9;border-radius:10px;background:#254a5a;}
+.game-app .battle-hand .battle-ultimate.ready{background:#655b39;border-color:#ffe08a;box-shadow:0 8px 24px #061e2c77;}
+.game-app .battle-ultimate strong{font-size:16px;font-weight:700;}.game-app .battle-ultimate small{font-size:12px;}.game-app .battle-ultimate .ultimate-status{font-size:12px;}.game-app .ultimate-mark{width:36px;height:36px;}
+.game-app .battle-scene .coverage-labels{font-size:20px;}.game-app .coverage-bar{height:23px;border-radius:5px;}.game-app .battle-coverage p{font-size:12px;}
+.ultimate-moment{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden;contain:paint;}
+.ultimate-moment-frame{position:absolute;inset:0;border:8px solid var(--burst-color);border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--burst-color) 34%,transparent),transparent 25%,transparent 75%,color-mix(in srgb,var(--burst-color) 28%,transparent));animation:paint-frame 1.6s ease-out both;}
+.ultimate-moment-title{position:absolute;top:12%;left:50%;min-width:260px;max-width:80%;padding:14px 32px;text-align:center;border:2px solid var(--burst-color);border-radius:8px;background:#102b3bf0;box-shadow:0 12px 36px #061e2c88;animation:paint-title 1.6s cubic-bezier(.16,1,.3,1) both;}
+.ultimate-moment-title span{display:block;color:#fff0bf;font:700 13px 'Malgun Gothic',sans-serif;}.ultimate-moment-title strong{display:block;margin-top:4px;color:#fff8df;font:700 32px/1.1 'Rajdhani','Malgun Gothic',sans-serif;}
+@keyframes paint-frame{0%{opacity:0;transform:scale(1.08)}12%,50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.02)}}
+@keyframes paint-title{0%{opacity:0;transform:translate(-65%,10px) skewX(-8deg)}18%,72%{opacity:1;transform:translate(-50%,0) skewX(0)}100%{opacity:0;transform:translate(-40%,-10px)}}
+@media(max-width:1100px){.game-app .battle-scene{grid-template-columns:minmax(110px,1fr) 70px minmax(350px,440px) minmax(140px,1fr);column-gap:12px;padding-inline:12px;}.game-app .battle-cost,.game-app .battle-coverage{padding:12px;}.game-app .battle-hand .server-hand-card{max-width:110px;}.game-app .battle-hand .battle-ultimate{flex-basis:86px;margin-left:3px;}.game-app .battle-scene .next-card{width:70px;}.game-app .battle-scene .coverage-labels{font-size:15px;}}
+@media(max-width:760px){
+ .game-app .battle-scene{--battle-header:64px;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) 68px 158px;grid-template-areas:'timer timer timer' 'map map map' 'cost next coverage' 'hand hand hand';padding:0 8px 14px;column-gap:8px;}
+ .game-app .battle-timer{min-width:142px;min-height:58px;padding:5px 12px;}.game-app .battle-timer strong{font-size:37px;}
+ .game-app .battle-cost,.game-app .battle-coverage{padding:7px;border-radius:7px;}.game-app .battle-cost .hand-heading{font-size:11px;}.game-app .battle-cost b{font-size:27px;}.game-app .ingame-cost-pips{height:12px;gap:2px;}
+ .game-app .battle-scene .next-card{width:62px;padding:4px;border-radius:6px;}.game-app .next-card>span{font-size:9px;}.game-app .next-card b{font-size:16px;}.game-app .next-card strong{font-size:10px;}
+ .game-app .battle-hand .server-hand-card{height:134px;padding:6px;border-radius:7px;}.game-app .battle-hand .server-hand-card>small{font-size:10px;}.game-app .battle-hand .server-hand-card>small>span{min-width:21px;height:21px;font-size:14px;}.game-app .battle-hand .server-hand-card>strong{font-size:18px;bottom:27px;}.game-app .battle-hand .server-hand-card::before{inset:32px 5px 43px;}.game-app .battle-hand .server-hand-card kbd{height:18px;min-width:19px;font-size:12px;}
+ .game-app .battle-hand .battle-ultimate{height:128px;flex-basis:67px;padding:6px;}.game-app .battle-ultimate strong{font-size:11px;}.game-app .battle-ultimate small{font-size:10px;}.game-app .battle-ultimate .ultimate-status{font-size:10px;}.game-app .ultimate-mark{width:25px;height:25px;}
+ .game-app .battle-scene .coverage-labels{font-size:11px;}.game-app .coverage-bar{height:14px;}.game-app .battle-coverage p{font-size:9px;}
+ .game-app .battle-hp{bottom:36px;gap:3px;}.game-app .battle-hp>span{min-width:0;padding:4px;font-size:9px;}.game-app .battle-hp i{width:13px;height:13px;font-size:9px;}.game-app .battle-hp b{font-size:9px;}
+ .game-app .battle-player-info span{padding:6px;font-size:10px;}.game-app .battle-camera-tools button{min-height:36px;font-size:10px;}.ultimate-moment-title{min-width:180px;padding:12px 18px;top:20%;}.ultimate-moment-title strong{font-size:23px;}
+}
+@media(max-height:530px) and (min-width:761px){.game-app .battle-scene{--battle-header:48px;--battle-hud:144px;}.game-app .battle-timer{min-height:44px;padding:3px 16px;}.game-app .battle-timer strong{font-size:32px;}.game-app .battle-hand .server-hand-card{height:120px;}.game-app .battle-hand .server-hand-card::before{inset:30px 7px 41px;}.game-app .battle-hand .server-hand-card>strong{font-size:18px;bottom:23px;}.game-app .battle-hand .battle-ultimate{height:115px;}.game-app .battle-ultimate strong{font-size:12px;}.game-app .ultimate-mark{width:23px;height:23px;}.game-app .battle-hp{bottom:10px;}.game-app .battle-hp>span{padding:3px 6px;}.game-app .battle-cost b{font-size:28px;}.game-app .battle-cost,.game-app .battle-coverage{padding:8px;}}
+@media(prefers-reduced-motion:reduce){.ultimate-moment-frame,.ultimate-moment-title{animation:none;transform:none;}.ultimate-moment-title{transform:translateX(-50%);}.ultimate-moment-frame{background:none;border-width:3px;opacity:.6;}}
+html[data-motion=reduced] .ultimate-moment-frame,html[data-motion=reduced] .ultimate-moment-title{animation:none;transform:none;}html[data-motion=reduced] .ultimate-moment-title{transform:translateX(-50%);}html[data-motion=reduced] .ultimate-moment-frame{background:none;border-width:3px;opacity:.6;}
+.card-composite{display:block;width:100%;height:100%;font-family:'Rajdhani','Malgun Gothic',sans-serif;}
+.ui-card-face{position:relative;aspect-ratio:2/3;display:block!important;padding:0!important;overflow:hidden;}.ui-card-face>.ui-card-top,.ui-card-face>.ui-card-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}.ui-card-face>.card-composite{position:absolute;inset:0;}
+.game-app .battle-hand .server-hand-card{aspect-ratio:2/3;padding:0!important;background:#f4edda;border:0;}
+.game-app .battle-hand .server-hand-card::before{display:none!important;}
+.game-app .battle-hand .server-hand-card>.hand-card-art{visibility:visible;position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;transform:none;margin:0;}
+.game-app .battle-hand .server-hand-card>small,.game-app .battle-hand .server-hand-card>strong{visibility:hidden;}
+.game-app .battle-hand .server-hand-card>em{z-index:2;bottom:27px;left:10px;}
+.game-app .battle-hand .card-selected-label{z-index:4;}
+.ultimate-charge-bar{display:block;width:100%;height:7px;border:1px solid #dec98d;background:#183744;overflow:hidden;}.ultimate-charge-bar i{display:block;height:100%;background:#f6d16f;transition:width .25s;}
+.deck-search{width:100%;min-height:40px;margin:0 0 10px;padding:8px 12px;border:1px solid #bad1c6;background:#143b48;color:#fff4dc;border-radius:4px;font:inherit;}.deck-search::placeholder{color:#c7d6cc;}
+
+.game-app .battle-scene {
+  grid-template-columns: minmax(70px,1fr) minmax(230px,560px) minmax(70px,1fr);
+  grid-template-rows: 76px minmax(0,1fr) clamp(86px,15vh,155px) 62px;
+  grid-template-areas: 'empty timer coverage' 'map map map' 'next hand side' 'next cost side';
+  column-gap: 10px;
+  padding-bottom: 10px;
+}
+.game-app .battle-scene .battle-hand {
+  align-self:end; z-index:6; padding:0; height:auto; background:transparent;
+}
+.game-app .battle-hand .server-hand-cards {gap:0;align-items:flex-end;}
+.game-app .battle-hand .server-hand-card {
+  flex:0 0 auto; width:clamp(54px,8vw,115px); height:auto; aspect-ratio:63/88;
+  max-width:none; translate:0; margin-left:-6px; transform-origin:center bottom;
+}
+.game-app .battle-hand .server-hand-card:nth-child(2),
+.game-app .battle-hand .server-hand-card:nth-child(3){margin-left:-8px;}
+.game-app .battle-hand .battle-ultimate {flex-basis:clamp(62px,7vw,108px);height:clamp(77px,12vh,132px);}
+.game-app .battle-cost {
+  z-index:7; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px;
+  width:100%; max-width:560px; padding:7px 12px; border-color:#c9a5ff;
+  background:#241a3b; box-shadow:0 6px 18px #100b20;
+}
+.game-app .battle-cost .hand-heading {gap:5px;white-space:nowrap;}
+.game-app .battle-cost b {font-size:clamp(22px,3vw,34px);}
+.game-app .battle-cost .ingame-cost-pips{height:24px;margin:0;gap:3px;}
+.game-app .battle-cost .ingame-cost-pips i{background:#3c2c55;border-color:#896eb2;}
+.game-app .battle-cost .ingame-cost-pips .filled{background:linear-gradient(#efb7ff,#a65bf2 52%,#7a36c7);border-color:#eac3ff;}
+.game-app .battle-cost .ingame-cost-pips .will-spend{background:#ffd297;border-color:#fff0c4;}
+.game-app .battle-coverage{justify-self:start;width:min(100%,360px);padding:7px 11px;max-width:none;}
+.game-app .battle-coverage .coverage-bar{height:18px;}
+.game-app .battle-coverage p{margin:3px 0 0;}
+.game-app .battle-scene .next-card{justify-self:end;}
+.game-app .is-deathmatch{background:#391b29;}
+.game-app .is-deathmatch .battle-timer{background:#591c32;border-color:#ff7d85;}
+.deathmatch-edge{position:absolute;inset:0;pointer-events:none;z-index:12;box-shadow:inset 0 0 54px 7px #ea234977;border:2px solid #fc5b72;}
+.deathmatch-edge::after{content:'';position:absolute;inset:0;border:5px solid #f47570;clip-path:polygon(0 0,100% 0,100% 7%,0 7%,0 92%,100% 92%,100% 100%,0 100%);animation:edge-shift 3.6s steps(1,end) infinite;}
+@keyframes edge-shift{0%,89%,100%{transform:none;opacity:0}91%{transform:translateX(6px);opacity:.5}95%{transform:translateX(-4px);opacity:.25}}
+@media(max-width:760px){
+ .game-app .battle-scene{grid-template-columns:53px minmax(0,1fr) minmax(110px,1fr);grid-template-rows:65px minmax(0,1fr) 94px 48px;grid-template-areas:'timer timer coverage' 'map map map' 'next hand hand' 'cost cost cost';}
+ .game-app .battle-timer{min-width:110px}
+ .game-app .battle-scene .next-card{width:51px;height:64px}
+ .game-app .battle-coverage{padding:4px}
+ .game-app .battle-coverage p{display:none}
+ .game-app .battle-coverage .coverage-bar{height:12px}
+ .game-app .battle-cost .ingame-cost-pips{height:17px;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.deathmatch-edge::after{animation:none;opacity:0}}
+html[data-motion=reduced] .deathmatch-edge::after{animation:none;opacity:0}
+.game-app .battle-hand .battle-ultimate{justify-content:space-between;gap:2px;padding:6px}
+.game-app .battle-hand .battle-ultimate .ultimate-mark{width:clamp(18px,3vw,30px);height:clamp(18px,3vw,30px);flex-shrink:0}
+.game-app .battle-hand .battle-ultimate .ultimate-status{font-size:clamp(8px,1vw,11px);line-height:1.25}
+.game-app .battle-hand .battle-ultimate .ultimate-charge-bar{flex-shrink:0;height:5px}
+
+/* Card category is readable from both the color and the frame geometry. */
+.battle-scene [data-card-type="MOVE"] { --hand-accent: #009dff; --hand-dark: #0049a1; --hand-paper: #e2f4ff; }
+.battle-scene [data-card-type="ATTACK"] { --hand-accent: #ff4653; --hand-dark: #9f1b36; --hand-paper: #fff0e4; }
+.game-app .battle-hand .server-hand-card[data-card-type] {
+  border: 3px solid var(--hand-accent);
+  background: var(--hand-paper);
+  box-shadow: inset 0 0 0 2px var(--hand-dark), 0 6px 18px #081b2899;
+  transition: translate .23s ease, rotate .23s ease, box-shadow .24s ease, opacity .18s ease;
+}
+.game-app .battle-hand .server-hand-card[data-card-type] > small {
+  color: var(--hand-dark);
+}
+.battle-scene .server-hand-card[data-card-type] > small > span {
+  color: white; background: var(--hand-dark); border-color: #fff8;
+}
+.game-app .battle-hand .server-hand-card[data-card-type] kbd { color: #fff; background: var(--hand-dark); }
+.game-app .battle-hand .server-hand-card[data-card-type]:disabled { opacity: .68; filter: saturate(.78); }
+.game-app .battle-hand .server-hand-card[data-blocked="cost"] > small > span { background: #482a47; color: #ffd2a5; }
+.game-app .battle-hand .server-hand-card[data-card-type]:focus-visible {
+  outline: 3px solid #fff; outline-offset: 3px;
+}
+.game-app .battle-hand .server-hand-card[data-card-type]:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--hand-dark), 0 4px 21px var(--hand-accent);
+}
+.game-app .battle-hand .server-hand-card[data-card-type].active-card {
+  --card-lift: -18px;
+  translate: 0 var(--card-lift);
+  outline: 3px solid var(--hand-accent);
+  box-shadow: 0 12px 28px #0b132799, 0 0 15px var(--hand-accent);
+  animation: battle-card-turn .48s cubic-bezier(.18,.68,.22,1) both;
+}
+@keyframes battle-card-turn {
+  from { translate: 0 -2px; transform: perspective(700px) rotateY(-360deg); }
+  70% { translate: 0 calc(var(--card-lift) - 5px); }
+  to { translate: 0 var(--card-lift); transform: perspective(700px) rotateY(0deg); }
+}
+.game-app .battle-scene .next-card [data-card-type] {
+  background: var(--hand-paper); color: var(--hand-dark); border-color: var(--hand-accent);
+}
+.game-app .battle-scene .next-card .next-type { color: var(--hand-dark); font-size: 9px; font-weight: 800; }
+.game-app .battle-cost.is-full { border-color: #f9d3ff; box-shadow: 0 0 14px #c783eb66; }
+.game-app .battle-ultimate .ultimate-charge-bar i { transition: width .31s cubic-bezier(.22,.78,.3,1); }
+.game-app .battle-ultimate.ready .ultimate-charge-bar i { box-shadow: 0 0 7px #fff5b8; background: #fff18e; }
+.game-app .battle-ultimate.ready .ultimate-mark { filter: drop-shadow(0 0 7px #ffe896); }
+.game-app .battle-ultimate.active-ultimate { outline: 3px solid #ffd865; outline-offset: 3px; }
+.game-app .battle-coverage .coverage-bar > i { transition: width .28s ease-out; }
+.battle-hp > .critical { border-color: #ff9e8c; }
+.battle-hp > .critical b { color: #ffc3a8; }
+.battle-hp > .is-hit { animation: battle-hp-hit .36s ease-out; }
+@keyframes battle-hp-hit { from { background: #9d334b; translate: 3px 0; } }
+.battle-hit-edge { position: absolute; inset: 0; z-index: 10; pointer-events: none; border: 3px solid #ff5d60; box-shadow: inset 0 0 38px #ff234ea0; animation: battle-hit-fade .36s ease-out both; }
+@keyframes battle-hit-fade { to { opacity: 0; } }
+.battle-map.is-low-health { border-color: #db7377; }
+.battle-kill-credit {
+  position: absolute; z-index: 15; pointer-events: none; bottom: 16%; left: 50%;
+  transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 5px 12px; width: max-content; max-width: 92%; padding: 8px 14px;
+  color: #ffedac; background: #142734ed; border: 1px solid #ffe08c; box-shadow: 0 4px 22px #10192399;
+  animation: battle-credit-in .3s cubic-bezier(.22,.78,.3,1) both;
+}
+.battle-kill-credit span { font-variant-numeric: tabular-nums; color: #fff; }
+@keyframes battle-credit-in { from { opacity: 0; translate: 0 12px; } }
+.battle-map .battle-card-hint,
+.battle-map .bomb-banner,
+.battle-map .stun-banner,
+.battle-map .connection-overlay { animation: battle-credit-in .24s ease-out both; }
+.battle-map .battle-camera-tools button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.ultimate-moment-frame { overflow: hidden; }
+.ultimate-moment-frame i { position: absolute; pointer-events: none; display: block; }
+.ultimate-moment-frame i:nth-child(1), .ultimate-moment-frame i:nth-child(2) {
+  inset: 0 0 auto; height: clamp(13px, 6%, 42px);
+  backdrop-filter: blur(4px) saturate(1.8) contrast(1.26);
+  background: linear-gradient(90deg, var(--burst-color), transparent 65%);
+  animation: ultimate-edge-horizontal .75s cubic-bezier(.2,.72,.28,1) both;
+}
+.ultimate-moment-frame i:nth-child(2) { inset: auto 0 0; animation-direction: reverse; background: linear-gradient(270deg, var(--burst-color), transparent 65%); }
+.ultimate-moment-frame i:nth-child(3), .ultimate-moment-frame i:nth-child(4) {
+  inset: 0 auto 0 0; width: clamp(11px, 4%, 52px);
+  backdrop-filter: blur(3px) saturate(1.7) contrast(1.3);
+  background: linear-gradient(180deg, var(--burst-color), transparent 72%);
+  animation: ultimate-edge-vertical .8s cubic-bezier(.2,.72,.28,1) both;
+}
+.ultimate-moment-frame i:nth-child(4) { inset: 0 0 0 auto; animation-delay: 60ms; }
+@keyframes ultimate-edge-horizontal {
+  0% { opacity: .9; transform: skewX(25deg) scaleX(1.16); }
+  37% { transform: translateX(-18px) skewX(-17deg); }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes ultimate-edge-vertical {
+  0% { opacity: .8; transform: skewY(24deg) scaleY(1.14); }
+  44% { transform: translateY(15px) skewY(-15deg); }
+  100% { opacity: 0; transform: none; }
+}
+@media (max-width: 760px) {
+  .game-app .battle-hand .server-hand-card[data-card-type].active-card { --card-lift: -10px; }
+  .battle-kill-credit { font-size: 11px; }
+}
+html[data-motion=reduced] :is(.ultimate-moment-frame i,.battle-hit-edge) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .game-app .battle-hand .server-hand-card[data-card-type],
+  .battle-hp > .is-hit,.battle-kill-credit,.battle-map :is(.battle-card-hint,.bomb-banner,.stun-banner,.connection-overlay) {
+    animation: none; transition: none;
+  }
+  .game-app .battle-hand .server-hand-card[data-card-type].active-card { translate: none; }
+  .game-app .battle-ultimate .ultimate-charge-bar i,.game-app .battle-coverage .coverage-bar > i { transition: none; }
+  .ultimate-moment-frame i,.battle-hit-edge { display: none; }
+}
+
+
+.game-app .solo-exit {
+  position: absolute; inset: 9px auto auto 14px; z-index: 18; width: auto; min-height: 36px;
+  margin: 0; padding: 4px 10px; border: 1px solid #b9d8d7; background: #173844; color: #fffbe9; font-size: 12px;
+}
+.developer-tools ~ .solo-exit { left: 120px; }
+body:has(.developer-tools) .game-app .solo-exit { left: 120px; }
+@media (max-width: 760px) { .game-app .solo-exit { top: auto; bottom: 60px; left: 8px; } }
+
+.game-app .battle-map .battle-card-hint {
+  top: 10px;
+  bottom: auto;
+  max-width: min(54%, 560px);
+  padding: 5px 10px;
+}
+.battle-knockout {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+  color: #fff;
+  background: radial-gradient(ellipse at center, #101f2d6e, transparent 65%);
+}
+.battle-knockout strong {
+  font: 900 clamp(48px, 12vmin, 155px)/1 'Rajdhani', 'Malgun Gothic', sans-serif;
+  letter-spacing: -.035em;
+  text-shadow: 0 .06em 0 #432837, 0 .13em .22em #111b26;
+  animation: battle-knockout-title .42s cubic-bezier(.2,.74,.24,1) both;
+}
+.battle-knockout span {
+  padding: 5px 11px;
+  background: #122936ed;
+  border: 1px solid #f3c9b9;
+  font-size: clamp(12px, 2.3vmin, 20px);
+  font-variant-numeric: tabular-nums;
+}
+.battle-map.is-knocked-out .arena-canvas {
+  animation: battle-knockout-vision .58s ease-out;
+}
+@keyframes battle-knockout-vision {
+  0% { filter: blur(0); transform: none; }
+  22% { filter: blur(6px) saturate(.52) contrast(1.2); transform: scale(1.045) skewX(-2.8deg); }
+  49% { filter: blur(3px) saturate(.7); transform: scale(1.025) skewX(1.3deg); }
+  100% { filter: none; transform: none; }
+}
+@keyframes battle-knockout-title {
+  from { opacity: 0; transform: translateY(9px) scale(.86); }
+}
+@media (max-width: 760px) {
+  .game-app .battle-map .battle-card-hint { top: 47px; max-width: min(56%, 320px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-map.is-knocked-out .arena-canvas, .battle-knockout strong { animation: none; }
+}
+
+/* Share the hand's height with the map without pushing cards into the meter. */
+.game-app .battle-scene {
+  --hand-height: clamp(77px,13dvh,128px);
+  grid-template-rows: minmax(48px, min(8dvh,72px)) minmax(0,1fr) var(--hand-height) 50px;
+  row-gap: 5px;
+  padding-bottom: 5px;
+}
+.game-app .battle-hand .server-hand-card {
+  width:min(8.1vw,calc((var(--hand-height) + 19px) * .716));
+  min-width:44px;
+}
+.game-app .battle-hand .battle-ultimate {
+  height:var(--hand-height);
+  margin-left:9px;
+}
+.game-app .battle-cost {
+  position:relative;
+  min-width:0;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:8px;
+  padding:4px 9px;
+}
+.game-app .battle-cost .hand-heading {
+  display:grid;
+  grid-template-columns:auto auto;
+  align-items:center;
+  line-height:1;
+}
+.game-app .battle-cost .battle-cost-preview {
+  position:static;
+  grid-column:1/-1;
+  display:block;
+  transform:none;
+  margin:0;
+  padding:0;
+  background:none;
+  color:#ffe4bd;
+  font-size:9px;
+}
+.game-app .battle-cost .ingame-cost-pips { height:clamp(13px,2.4dvh,22px); min-width:0; }
+.game-app .battle-cost .ingame-cost-pips i { min-width:0; }
+@media(max-width:760px) {
+  .game-app .battle-scene { --hand-height:clamp(68px,11dvh,95px); }
+  .game-app .battle-hand .server-hand-card { width:min(19vw,calc((var(--hand-height) + 12px) * .716)); }
+  .game-app .battle-hand .battle-ultimate { flex-basis:clamp(59px,16vw,85px); margin-left:6px; }
+  .game-app .battle-hand .battle-ultimate strong { font-size:10px; }
+  .game-app .battle-cost .hand-heading { font-size:9px; }
+  .game-app .battle-cost .ingame-cost-pips { gap:2px; }
+}
+
+.game-app .battle-scene .coverage-labels { display:flex; flex-wrap:wrap; gap:3px 6px; }
+.game-app .battle-scene .coverage-labels > span { white-space:nowrap; }
+@media(max-width:1000px) {
+  .game-app .battle-scene .coverage-labels { font-size:clamp(10px,1.5vw,14px); }
+  .game-app .battle-scene .coverage-labels [data-team]::before { display:none; }
+}
+
+.game-app .battle-scene .battle-cost {
+  align-self:stretch;
+  box-sizing:border-box;
+  height:100%;
+  min-height:0;
+  align-content:center;
+}
+.game-app .battle-scene .battle-cost b { line-height:1; }
+.game-app .battle-scene .battle-cost .hand-heading { row-gap:2px; }

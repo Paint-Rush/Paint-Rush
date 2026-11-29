@@ -41,6 +41,9 @@ export function readRewardSettlement(value: unknown): RewardSettlementState {
   const roomId = text(data.room_id);
   const matchId = text(data.match_id);
   if (matchId !== roomId) throw new Error(BAD_RESPONSE);
+  if (data.applied === false && ['settlement_failed', 'not_settled'].includes(String(data.reason))) {
+    return { status: 'error', roomId, message: '보상 정산을 아직 저장하지 못했습니다.' };
+  }
   if (data.applied === false) return { status: 'unrewarded', roomId, reason: text(data.reason) };
   if (data.applied !== true || typeof data.leveled_up !== 'boolean') throw new Error(BAD_RESPONSE);
   const reward: RewardSettlement = {
@@ -79,7 +82,7 @@ export function matchRewardState(state: RewardSettlementState | null, roomId: st
   if (!state || state.roomId !== roomId) return { status: 'pending' };
   if (state.status === 'applied') return { status: 'applied', reward: state.reward };
   if (state.status === 'error') return { status: 'error', message: state.message };
-  return state.reason === 'unrewarded_match' ? { status: 'unrewarded' } : { status: 'pending' };
+  return ['unrewarded_match', 'practice_match'].includes(state.reason) ? { status: 'unrewarded' } : { status: 'pending' };
 }
 
 export interface CelebrationStore {

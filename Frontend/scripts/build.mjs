@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -13,7 +13,7 @@ const result = await build({
   platform: 'browser',
   target: ['es2022'],
   minify: true,
-  loader: { '.png': 'dataurl' },
+  loader: { '.png': 'dataurl', '.svg': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"production"' },
   legalComments: 'inline',
 });
@@ -36,8 +36,15 @@ const html = `<!doctype html>
 </html>
 `;
 
-await mkdir(new URL('dist/', root), { recursive: true });
+const dist = new URL('dist/', root);
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
 await writeFile(new URL('index.html', root), html);
 await writeFile(new URL('dist/index.html', root), html);
-await cp(new URL('public/', root), new URL('dist/', root), { recursive: true, filter: (source) => !source.endsWith('.gitkeep') });
+await cp(new URL('public/', root), new URL('dist/', root), { recursive: true, filter: (source) => {
+  const path = source.replaceAll('\\', '/');
+  return !/\/(storyboard|art\/sprites\/source)$/.test(path)
+    && !/\/art\/sprites\/preview\.html$/.test(path)
+    && !/\.(md|gitkeep)$/i.test(path);
+} });
 console.log('Built standalone index.html and dist/index.html. No server required.');

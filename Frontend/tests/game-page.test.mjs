@@ -12,7 +12,7 @@ const pixiStub = {
   name: 'pixi-stub',
   setup(builder) {
     builder.onResolve({ filter: /^pixi\.js$/ }, () => ({ path: 'pixi', namespace: 'stub' }));
-    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export class Application {} export class Container {} export class Graphics {} export class Point {}', loader: 'js' }));
+    builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const Assets = {}; export class Application {} export class Container {} export class Graphics {} export class Point {} export class Sprite {} export class Texture { static from() { return {}; } } export class Text { constructor() {} }', loader: 'js' }));
   },
 };
 
@@ -132,7 +132,7 @@ test('renders the PixiJS board host, HUD, cost, hand and next card from the shar
   assert.match(html, /aria-label="1번 손패 DASH 사용"/);
   assert.match(html, /aria-label="2번 손패 BOMB 사용"[^>]*disabled/);
   assert.doesNotMatch(html, /aria-label="1번 손패 DASH 사용"[^>]*disabled/);
-  assert.match(html, /NEXT<\/span><div><b>✸<\/b><strong>SLASH<\/strong><small>3<\/small>/);
+  assert.match(html, /다음 카드<\/span><div data-card-type="ATTACK"><b>✸<\/b><strong>SLASH<\/strong><small>3<\/small>/);
   assert.match(html, /페인터 · <b data-testid="player-position">0, 0<\/b>/);
   assert.doesNotMatch(html, /CRISS CROSS|SWASTIKA|THE LINE/);
   assert.deepEqual(socket.calls, []);
@@ -160,6 +160,10 @@ test('the game page reuses the App socket and never opens its own connection', a
     const source = await readFile(new URL(path, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /new WebSocket|new GameSocket|queue_join|\/auth/);
   }
-  const config = await readFile(new URL('../vite.config.ts', import.meta.url), 'utf8');
-  assert.equal(config.split("'/cards'").length - 1, 2);
+  const { loadConfigFromFile } = await import('vite');
+  const { fileURLToPath } = await import('node:url');
+  const { config } = await loadConfigFromFile({ command: 'serve', mode: 'test' }, fileURLToPath(new URL('../vite.config.ts', import.meta.url)));
+  for (const section of [config.server, config.preview]) {
+    assert.equal(section.proxy['/cards'], process.env.PAINT_RUSH_API_TARGET || 'http://127.0.0.1:8000');
+  }
 });

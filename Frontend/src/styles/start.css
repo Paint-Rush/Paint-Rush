@@ -148,7 +148,16 @@
   z-index: 2;
   mask-image: linear-gradient(transparent 25%, #000 30%);
 }
-.plane-arena .start-plane-image { scale: 1.025; }
+.plane-city .start-plane-image,
+.plane-arena .start-plane-image { scale: 1.07; }
+/* Keep corner masks anchored while the painted highlights move underneath. */
+.plane-lens-upper,
+.plane-lens-lower { transform: none; }
+.plane-lens-upper .start-plane-image,
+.plane-lens-lower .start-plane-image {
+  scale: 1.12;
+  translate: calc(var(--pointer-x) * var(--depth)) calc(var(--pointer-y) * var(--depth));
+}
 .start-depth-plane[class*='plane-lens-'] { z-index: 20; }
 /* Keep the lens masks clear of hats, hands and costume silhouettes. */
 .plane-lens-upper {

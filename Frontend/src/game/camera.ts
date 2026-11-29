@@ -11,8 +11,24 @@ export class Camera {
     const changedMap = worldWidth !== this.worldWidth || worldHeight !== this.worldHeight;
     this.width = width; this.height = height; this.worldWidth = worldWidth; this.worldHeight = worldHeight;
     this.fit = Math.max(0.001, Math.min((width - padding * 2) / worldWidth, (height - padding * 2) / worldHeight));
-    if (changedMap) this.overview();
-    else this.constrain();
+    if (changedMap) { this.overview(); this.tracked = false; }
+
+  }
+  private tracked = false;
+  track(target: Point, delta: number, overview: boolean, reducedMotion = false) {
+    const landscape = this.width > this.height * 1.2;
+    const scale = Math.max(this.width / ((landscape ? 23 : 14) * 48), this.height / ((landscape ? 15 : 19) * 48));
+    const goalZoom = overview ? 1 : Math.max(1, Math.min(8, scale / this.fit));
+    const goalScale = this.fit * goalZoom;
+    const hx = this.width / (2 * goalScale), hy = this.height / (2 * goalScale);
+    const clamp = (value: number, half: number, size: number) => half >= size / 2 ? size / 2 : Math.max(half, Math.min(size - half, value));
+    // Allow the city outside the roof into view rather than pinning the player to the edge.
+    const edgeBias = 0.18;
+    const gx = overview ? this.worldWidth / 2 : target.x + (clamp(target.x, hx, this.worldWidth) - target.x) * edgeBias;
+    const gy = overview ? this.worldHeight / 2 : target.y + (clamp(target.y, hy, this.worldHeight) - target.y) * edgeBias;
+    const alpha = reducedMotion || !this.tracked ? 1 : 1 - Math.exp(-Math.max(0, Math.min(delta, .1)) * 10);
+    this.x += (gx - this.x) * alpha; this.y += (gy - this.y) * alpha; this.zoom += (goalZoom - this.zoom) * alpha;
+    this.tracked = true;
   }
   constrain() {
     const halfWidth = this.width / (2 * this.scale), halfHeight = this.height / (2 * this.scale);

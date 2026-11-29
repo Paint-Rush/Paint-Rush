@@ -56,8 +56,8 @@ test('loads my rank with the bearer token', async () => {
 
 test('labels divisions only for Bronze through Diamond', () => {
   for (const [tier, division, label] of [
-    ['BRONZE', 1, 'Bronze 1'], ['SILVER', 2, 'Silver 2'], ['GOLD', 3, 'Gold 3'], ['PLATINUM', 1, 'Platinum 1'], ['DIAMOND', 3, 'Diamond 3'],
-    ['MASTER', null, 'Master'], ['CHALLENGER', null, 'Challenger'],
+    ['BRONZE', 1, 'D'], ['SILVER', 2, 'B'], ['GOLD', 3, 'A'], ['PLATINUM', 1, 'S'], ['DIAMOND', 3, 'X'],
+    ['MASTER', null, 'XX'], ['CHALLENGER', null, 'L'],
   ]) {
     assert.equal(tierLabel(tier, division), label);
   }
@@ -69,18 +69,18 @@ test('labels divisions only for Bronze through Diamond', () => {
 
 test('progress uses only the server rp_to_next value', () => {
   const read = (change) => rankProgress(readMyRank(myRank(change)));
-  assert.deepEqual(read({}), { percent: 29, label: 'Silver 2까지 71 RP' });
+  assert.deepEqual(read({}), { percent: 29, label: '다음 세부 단계까지 71 RP' });
   assert.deepEqual(read({ total_rp: 1499, tier: 'DIAMOND', division: 3, next_tier: 'MASTER', next_division: null, rp_to_next: 1 }), {
-    percent: 99, label: 'Master까지 1 RP',
+    percent: 99, label: 'XX까지 1 RP',
   });
   assert.deepEqual(read({ total_rp: 1650, tier: 'MASTER', division: null, next_tier: 'CHALLENGER', next_division: null, rp_to_next: 150, ranking_position: 4 }), {
-    percent: 50, label: 'Challenger 최소 조건까지 150 RP',
+    percent: 50, label: 'L 최소 조건까지 150 RP',
   });
   const waiting = read({ total_rp: 1900, tier: 'MASTER', division: null, next_tier: null, next_division: null, rp_to_next: null, ranking_position: 101 });
   assert.equal(waiting.percent, 100);
   assert.match(waiting.label, /상위 100위 진입 필요 · 현재 101위/);
   assert.deepEqual(read({ total_rp: 2100, tier: 'CHALLENGER', division: null, next_tier: null, next_division: null, rp_to_next: null, ranking_position: 3 }), {
-    percent: null, label: '챌린저 3위 / 상위 100위 경쟁 중',
+    percent: null, label: 'L · 3위 / 상위 100위 경쟁 중',
   });
 });
 

@@ -1,0 +1,64 @@
+.team-splash-content { display: contents; }
+
+.team-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  color: #fff;
+  animation: team-splash-exit .4s cubic-bezier(.55,0,.25,1) 2s both;
+}
+
+.team-splash-lockup {
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 3vh, 26px);
+  animation: team-splash-enter .55s cubic-bezier(.19,1,.22,1) both;
+}
+
+.team-splash h1 {
+  max-width: 100%;
+  margin: 0;
+  color: inherit;
+  font: 800 clamp(22px, 5vw, 58px)/1.27 'Malgun Gothic', system-ui, sans-serif;
+  letter-spacing: -.055em;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.team-splash-logo {
+  display: block;
+  width: clamp(86px, 14vw, 130px);
+  height: auto;
+}
+
+.team-splash button {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #fff;
+  color: inherit;
+  background: #000;
+}
+
+.team-splash button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@keyframes team-splash-enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes team-splash-exit {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-splash, .team-splash-lockup { animation: none; }
+}
+
+html[data-motion="reduced"] :is(.team-splash, .team-splash-lockup) { animation: none; }

@@ -25,6 +25,7 @@ export interface MatchPlayer {
   spawn: Point;
   characterId: string;
   characterName: string | null;
+  isBot?: boolean;
   ultimateId: string | null;
   ultimateName: string | null;
 }
@@ -38,6 +39,14 @@ export interface RoomPlayer extends MatchPlayer {
   maxHp: number | null;
   knockedOut: boolean;
   respawnAt: number | null;
+  stunned: boolean;
+  stunnedUntil: number | null;
+}
+
+export interface PendingBomb {
+  userId: number;
+  positions: Point[];
+  detonateAt: number;
 }
 
 export interface RoomSnapshot {
@@ -49,12 +58,17 @@ export interface RoomSnapshot {
   myCost: number;
   myHand: string[];
   myNextCard: string | null;
+  colorizer?: RoomColorizer | null;
+  colorizers?: RoomColorizer[];
+  isSolo?: boolean;
   myUltimateUsed: boolean;
+  myUltimateCharge?: number;
   tileOwners: (number | null)[][];
   startedAt: string | null;
   readyRemainingSeconds: number;
   remainingSeconds: number;
   maxCost: number;
+  pendingBombs: PendingBomb[];
 }
 
 export interface GameResultRow {
@@ -72,6 +86,7 @@ export interface GameResultRow {
 export interface GameResult {
   roomId: string | null;
   winnerId: number;
+  winnerName?: string;
   results: GameResultRow[];
 }
 
@@ -105,3 +120,5 @@ export interface ServerMessage {
   type: string;
   [key: string]: unknown;
 }
+
+export interface RoomColorizer {id?:number;x:number;y:number;hp:number;maxHp:number;invincible:boolean;appearance?:string;attackSequence?:number;attackTargetId?:number}
