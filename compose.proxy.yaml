@@ -1,0 +1,12 @@
+services:
+  frontend:
+    ports: !reset []
+    networks:
+      default: {}
+      edge:
+        aliases:
+          - paint-rush-web
+networks:
+  edge:
+    external: true
+    name: ${PAINT_RUSH_PROXY_NETWORK:?set the existing Nginx Docker network}
