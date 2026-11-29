@@ -15,7 +15,7 @@ from app.database import SessionLocal
 from app.game_room import RoomStatus, get_player_room
 from app.main import app
 from app.matchmaking import cancel_queue, get_waiting_players, join_queue, try_match
-from app.models import User, UserDeck
+from app.models import User, UserDeck, UserCard
 from tests.test_game_engine import client, now, receive_until
 from tests.test_websocket import WS_URL, auth, clear_state, make_token, users, wait_until
 from tests.test_action_events import card_message
@@ -26,6 +26,20 @@ URL = "/users/me/deck"
 BOMBS = ["attack_bomb"] * 6
 CUSTOM = ["attack_bomb", "attack_bomb", "move_jump", "move_jump", "attack_slash", "move_dash"]
 DASHES = ["move_dash"] * 6
+
+
+@pytest.fixture
+def users(client):
+    # These tests exercise deck persistence/transport with a full collection.
+    # Starter grants, purchase limits and unowned copies are covered by test_shop.
+    with SessionLocal() as db:
+        rows = [User(username=f"player{i}", password_hash="unused") for i in range(5)]
+        db.add_all(rows)
+        db.flush()
+        ids = [row.id for row in rows]
+        db.add_all([UserCard(user_id=uid, card_id=cid, quantity=6) for uid in ids for cid in CARDS])
+        db.commit()
+        return ids
 
 
 @pytest.fixture(autouse=True)
@@ -189,7 +203,8 @@ def test_cards_endpoint(client):
     assert r.status_code == 200
     body = r.json()
     assert body["deck_size"] == DECK_SIZE
-    assert body["cards"] == [{"card_id": cid, "type": c.type.value, "cost": c.cost} for cid, c in CARDS.items()]
+    from app.cards import CARD_RULES
+    assert body["cards"] == [{"card_id": cid, "type": c.type.value, "cost": c.cost, **CARD_RULES.get(cid,{})} for cid, c in CARDS.items()]
     assert set(body["cards"][0]) == {"card_id", "type", "cost"}
 
 

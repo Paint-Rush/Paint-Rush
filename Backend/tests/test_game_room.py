@@ -35,7 +35,7 @@ def test_create_room_with_four_players():
     room = create_room([4, 3, 2, 1])
 
     assert room.player_order == [4, 3, 2, 1]
-    assert [room.players[u].color for u in room.player_order] == list(Color)
+    assert [room.players[u].color for u in room.player_order] == [Color.BLUE, Color.RED, Color.GREEN, Color.YELLOW]
 
 
 def test_reject_more_than_four_players():
@@ -134,3 +134,11 @@ def test_rooms_are_independent():
     assert room_b.players[3].cost == 6
     assert room_b.status == RoomStatus.READY
     assert get_player_room(3) is room_b
+
+def test_selected_character_colors_take_priority_over_join_order():
+    room = create_room([1, 2, 3, 4], character_ids={
+        1: "character_02", 2: "character_02", 3: "character_01", 4: "character_03",
+    })
+    assert [room.players[uid].color for uid in room.player_order] == [
+        Color.RED, Color.YELLOW, Color.BLUE, Color.GREEN,
+    ]

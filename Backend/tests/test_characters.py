@@ -9,6 +9,7 @@ from app.characters import CHARACTERS, Character, character_info, get_character,
 from app.database import SessionLocal
 from app.game_engine import advance, start, use_ultimate
 from app.game_room import DEFAULT_CHARACTER_ID, RoomStatus, create_room, get_player_room
+from app.maps import load_map
 from app.matchmaking import cancel_queue, get_waiting_players, join_queue, try_match
 from app.models import User
 from tests.test_game_engine import client, now
@@ -69,7 +70,10 @@ def match(ws1, ws2, users, characters=(None, None)):
     collect_until(ws2, "match_found")
     collect_until(ws1, "game_ready")
     collect_until(ws2, "game_ready")
-    return get_player_room(users[0]), found
+    room=get_player_room(users[0])
+    # These character-effect fixtures start charged; zero-charge/recharge rules live in test_expansion.
+    for player in room.players.values(): player.ultimate_charge=100
+    return room, found
 
 
 def start_playing(room, now, *sockets):
@@ -83,6 +87,7 @@ def playing_room(t=10, user_ids=(1, 2), character_ids=None):
     room = create_room(list(user_ids), character_ids=character_ids)
     start(room, 0)
     advance(room, t)
+    for player in room.players.values(): player.ultimate_charge=100
     return room
 
 
@@ -99,8 +104,10 @@ def test_character_list_api(client):
     assert response.status_code == 200
     body = response.json()
     assert body == {"characters": [
-        {"character_id": "character_01", "name": "테스트 캐릭터 1", "ultimate_id": "ultimate_01", "ultimate_name": "테스트 궁극기 1"},
-        {"character_id": "character_02", "name": "테스트 캐릭터 2", "ultimate_id": "ultimate_02", "ultimate_name": "테스트 궁극기 2"},
+        {"character_id": "character_01", "name": "블루", "ultimate_id": "ultimate_01", "ultimate_name": "Waves of the Ocean"},
+        {"character_id": "character_02", "name": "레드", "ultimate_id": "ultimate_02", "ultimate_name": "Hero's landing"},
+        {"character_id": "character_03", "name": "그린", "ultimate_id": "ultimate_03", "ultimate_name": "God's shield"},
+        {"character_id": "character_04", "name": "옐로우", "ultimate_id": "ultimate_04", "ultimate_name": "Flower Dance"},
     ]}
     assert body["characters"] == list_characters()
     text = response.text.lower()
@@ -108,13 +115,13 @@ def test_character_list_api(client):
 
 
 def test_character_list_api_reflects_registry(client, monkeypatch):
-    monkeypatch.setitem(CHARACTERS, "character_03", Character("character_03", "추가 캐릭터", "ultimate_03", "추가 궁극기"))
+    monkeypatch.setitem(CHARACTERS, "character_05", Character("character_05", "추가 캐릭터", "ultimate_01", "추가 궁극기"))
     ids = [c["character_id"] for c in client.get("/characters").json()["characters"]]
-    assert ids == ["character_01", "character_02", "character_03"]
+    assert ids == ["character_01", "character_02", "character_03", "character_04", "character_05"]
 
 
 def test_character_data():
-    assert len(CHARACTERS) == 2
+    assert len(CHARACTERS) == 4
     assert DEFAULT_CHARACTER_ID in CHARACTERS
     ultimates = [c.ultimate_id for c in CHARACTERS.values()]
     assert len(set(ultimates)) == len(ultimates)
@@ -127,8 +134,8 @@ def test_character_data():
     for bad in ("ghost", "", None, 1, ["character_01"], {"id": 1}):
         assert get_character(bad) is None
     assert character_info("character_02") == {
-        "character_id": "character_02", "character_name": "테스트 캐릭터 2",
-        "ultimate_id": "ultimate_02", "ultimate_name": "테스트 궁극기 2",
+        "character_id": "character_02", "character_name": "레드",
+        "ultimate_id": "ultimate_02", "ultimate_name": "Hero's landing",
     }
     assert character_info("ghost") == {"character_id": "ghost", "character_name": None, "ultimate_id": None, "ultimate_name": None}
 
@@ -286,7 +293,7 @@ def test_use_ultimate_engine():
     assert room.players[1].ultimate_used is True
     assert room.players[2].ultimate_used is False
     assert snapshot(room, 1) == before
-    with pytest.raises(ValueError, match="ultimate_already_used"):
+    with pytest.raises(ValueError, match="ultimate_not_charged"):
         use_ultimate(room, 1, 11)
     assert use_ultimate(room, 2, 11) is CHARACTERS[DEFAULT_CHARACTER_ID]
 
@@ -343,7 +350,7 @@ def test_concurrent_ultimate_once():
     for t in threads:
         t.join()
     assert results.count("ultimate_01") == 1
-    assert results.count("ultimate_already_used") == 7
+    assert results.count("ultimate_not_charged") == 7
 
 
 @pytest.mark.usefixtures("immediate_matchmaking")
@@ -358,20 +365,41 @@ def test_ultimate_over_websocket(client, users, now):
         before = snapshot(room, users[0]), snapshot(room, users[1])
         ws1.send_json({"type": "ultimate_use", "ultimate_id": "ultimate_01", "character_id": "character_01"})
         x, y = room.players[users[0]].position
+        # ultimate_02 (레드 Hero's landing) = 자기 중심 반지름 3 원 채색. app.ultimates._circle_area와 동일한 순서(y 바깥, x 안쪽)로 생성.
+        radius = 3
+        default_map = load_map("default")
+        circle_tiles = [
+            [cx, cy]
+            for cy in range(max(0, y - radius), min(20, y + radius + 1))
+            for cx in range(max(0, x - radius), min(20, x + radius + 1))
+            if (cx - x) ** 2 + (cy - y) ** 2 <= radius * radius
+        ]
+        painted_tiles = [[cx, cy] for cx, cy in circle_tiles if default_map["tiles"][cy][cx] == "NORMAL"]
         activated = {
             "type": "ultimate_activated", "room_id": str(room.room_id), "user_id": users[0],
             "character_id": "character_02", "ultimate_id": "ultimate_02", "target_x": x, "target_y": y,
-            "affected_tiles": [[x + dx, y + dy] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if 0 <= x + dx < 20 and 0 <= y + dy < 20],
-            "changed_tiles": [],
+            "affected_tiles": circle_tiles,
+            "changed_tiles": painted_tiles,
         }
+        painted_msg = {"type": "tiles_updated", "room_id": str(room.room_id), "tiles": [
+            {"x": tx, "y": ty, "previous_owner": None, "new_owner": users[0]} for tx, ty in painted_tiles
+        ]}
         assert ws1.receive_json() == activated
-        assert collect_until(ws2, "ultimate_activated") == [activated]
+        if painted_tiles:
+            assert ws1.receive_json() == painted_msg
+            assert collect_until(ws2, "tiles_updated") == [activated, painted_msg]
+        else:
+            assert collect_until(ws2, "ultimate_activated") == [activated]
         assert room.players[users[0]].ultimate_used is True
         assert room.players[users[1]].ultimate_used is False
-        assert (snapshot(room, users[0]), snapshot(room, users[1])) == before
+        # 방패/채색 범위 안의 중립 NORMAL 타일은 실제로 칠해지므로, 손패·코스트·위치 등 다른 상태만 변화가 없는지 확인한다.
+        after0, after1 = snapshot(room, users[0]), snapshot(room, users[1])
+        assert after0[:7] == before[0][:7]
+        assert after1[:7] == before[1][:7]
+        assert room.tile_counts[users[0]] == len(painted_tiles)
 
         ws1.send_json({"type": "ultimate_use"})
-        assert collect_until(ws1, "error")[-1]["code"] == "ultimate_already_used"
+        assert collect_until(ws1, "error")[-1]["code"] == "ultimate_not_charged"
         assert not any(m["type"] == "ultimate_activated" for m in sync(ws2)[:-1])
         assert sync(ws1)[-1]["my_ultimate_used"] is True
         assert sync(ws2)[-1]["my_ultimate_used"] is False
@@ -414,7 +442,7 @@ def test_repeated_ultimate_over_websocket(client, users, now):
         while sum(m["type"] in ("ultimate_activated", "error") for m in messages) < 4:
             messages.append(ws1.receive_json())
         assert sum(m["type"] == "ultimate_activated" for m in messages) == 1
-        assert [m["code"] for m in messages if m["type"] == "error"] == ["ultimate_already_used"] * 3
+        assert [m["code"] for m in messages if m["type"] == "error"] == ["ultimate_not_charged"] * 3
     names = [r["type"] for r in read_log(room)]
     assert names.count("ultimate_activated") == 1
 
@@ -436,7 +464,7 @@ def test_reconnect_keeps_ultimate_state(client, users, now):
             assert not any(m["type"] == "ultimate_activated" for m in messages)
             assert messages[-1]["my_ultimate_used"] is True
             ws1.send_json({"type": "ultimate_use"})
-            assert collect_until(ws1, "error")[-1]["code"] == "ultimate_already_used"
+            assert collect_until(ws1, "error")[-1]["code"] == "ultimate_not_charged"
         assert room.players[users[0]].ultimate_used is True
         assert room.players[users[0]].character_id == "character_02"
 
@@ -478,6 +506,9 @@ def test_rematch_resets_ultimate_and_allows_new_character(client, users, now):
 
         now[0] = 330
         assert wait_until(lambda: new.status is RoomStatus.PLAYING)
+        assert new.players[users[0]].ultimate_charge == 0
+        with websocket.state_lock:
+            new.players[users[0]].ultimate_charge = 100
         ws1.send_json({"type": "ultimate_use"})
         assert collect_until(ws1, "ultimate_activated")[-1]["ultimate_id"] == "ultimate_02"
     records = read_log(new)

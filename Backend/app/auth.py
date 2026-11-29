@@ -17,6 +17,7 @@ from app.models import User, UserRank, UserWallet
 SECRET_KEY = os.environ["JWT_SECRET_KEY"]
 ALGORITHM = "HS256"
 TOKEN_EXPIRE = timedelta(hours=24)
+DEVELOPER_USERNAMES = frozenset({"snuwman", "admin"})
 
 password_hash = PasswordHash.recommended()
 DUMMY_HASH = password_hash.hash("dummy-password")
@@ -44,6 +45,8 @@ class Token(BaseModel):
 ## 회원가아아아아입 라우터
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def register(body: Credentials, db: DB):
+    if body.username in DEVELOPER_USERNAMES:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Username is reserved")
     user = User(username=body.username, password_hash=password_hash.hash(body.password))
     db.add(user)
     try:
@@ -76,6 +79,8 @@ def login(body: Credentials, db: DB):
 def get_token_user_id(token: str) -> int | None:
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
+        if payload.get("development"):
+            return None
         user_id = int(payload["sub"])
     except (jwt.InvalidTokenError, ValueError):
         return None

@@ -1,6 +1,8 @@
 from typing import Annotated
+from io import BytesIO
+from PIL import Image, ImageOps, UnidentifiedImageError
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import AfterValidator, BaseModel, ConfigDict, StrictStr, StringConstraints, model_validator
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -10,7 +12,7 @@ from app.auth import DB, current_user_id
 from app.characters import get_character
 from app.database import SessionLocal
 from app.game_room import DEFAULT_CHARACTER_ID
-from app.models import User, UserProfile
+from app.models import User, UserAvatar, UserProfile
 
 router = APIRouter(prefix="/users/me", tags=["profile"])
 UserId = Annotated[int, Depends(current_user_id)]
@@ -81,3 +83,37 @@ def patch_profile(body: ProfileUpdate, user_id: UserId, db: DB):
         db.rollback()
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "프로필을 저장하지 못했습니다.")
     return read_profile(db, user_id)
+
+@router.get("/profile/avatar")
+def get_avatar(user_id: UserId, db: DB):
+    avatar = db.get(UserAvatar, user_id)
+    if avatar is None:
+        raise HTTPException(404)
+    return Response(avatar.image, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+
+@router.put("/profile/avatar", status_code=204)
+async def put_avatar(request: Request, user_id: UserId):
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > 2_000_000:
+            raise HTTPException(413, "사진은 2MB까지 올릴 수 있습니다.")
+        data.extend(chunk)
+    from starlette.concurrency import run_in_threadpool
+    await run_in_threadpool(save_avatar, bytes(data), user_id)
+    return Response(status_code=204)
+
+
+def save_avatar(data: bytes, user_id: int):
+    try:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
+            if image.width * image.height > 16_000_000:
+                raise ValueError("Image too large")
+            output = BytesIO()
+            ImageOps.fit(ImageOps.exif_transpose(image).convert("RGBA"), (256, 256)).save(output, "PNG")
+    except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
+        raise HTTPException(422, "16메가픽셀 이내의 PNG, JPG, WebP 사진을 선택하세요.") from None
+    with SessionLocal() as session:
+        statement = insert(UserAvatar).values(user_id=user_id, image=output.getvalue())
+        session.execute(statement.on_conflict_do_update(index_elements=[UserAvatar.user_id], set_={"image": statement.excluded.image}))
+        session.commit()

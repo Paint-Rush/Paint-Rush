@@ -15,7 +15,6 @@ from tests.test_websocket import WS_URL, auth, clear_state, wait_until
 @pytest.fixture(autouse=True)
 def real_rules(now, monkeypatch):
     assert (matchmaking.MATCH_SIZE, matchmaking.MAX_MATCH_SIZE, matchmaking.MATCH_WAIT_SECONDS) == (2, 4, 10)
-    assert matchmaking.MAP_IDS == ("default", "crossroads", "glass_garden")
     monkeypatch.setattr(matchmaking, "MAP_IDS", ("default",))
     clear_state()
     yield
@@ -151,18 +150,18 @@ def test_two_player_room_keeps_corner_spawn_rule(now):
 
 
 def test_map_assigned_from_repository_maps(now, monkeypatch):
-    monkeypatch.setattr(matchmaking, "MAP_IDS", ("default", "test"))
-    assert matchmaking.available_maps() == ["default", "test"]
-    assert maps.list_maps() == ["crossroads", "default", "glass_garden", "test"]
+    monkeypatch.setattr(matchmaking, "MAP_IDS", ("default", "neon_loop"))
+    assert matchmaking.available_maps() == ["default", "neon_loop"]
+    assert {"default", "neon_loop"} <= set(maps.list_maps())
     seen = set()
-    for map_id in ("default", "test"):
+    for map_id in ("default", "neon_loop"):
         clear_state()
         monkeypatch.setattr(matchmaking.random, "choice", lambda options, m=map_id: m if m in options else None)
         join_at(now, 0, 1, 2, 3, 4)
         room = try_match(0)
         assert room.map_id == map_id
         seen.add(room.map_id)
-    assert seen == {"default", "test"}
+    assert seen == {"default", "neon_loop"}
 
 
 def test_invalid_or_missing_maps_skipped(monkeypatch):

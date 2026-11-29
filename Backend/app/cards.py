@@ -2,6 +2,8 @@
 ## 덱은 총 6장, 패는 3장으로 구성
 
 import random
+import json
+from pathlib import Path
 from enum import Enum
 from typing import NamedTuple
 
@@ -24,13 +26,16 @@ class Card(NamedTuple):
 CARDS = {
     "move_dash": Card(CardType.MOVE, 2),
     "move_jump": Card(CardType.MOVE, 3),
-    "attack_slash": Card(CardType.ATTACK, 3),
-    "attack_bomb": Card(CardType.ATTACK, 5),
+    "attack_slash": Card(CardType.ATTACK, 2),
+    "attack_bomb": Card(CardType.ATTACK, 7),
 }
-DEFAULT_DECK = ["move_dash", "move_jump", "attack_slash", "attack_bomb", "move_dash", "attack_slash"]
+CARD_RULES = {row['card_id']: row for row in json.loads(Path(__file__).with_name('card_catalog.json').read_text(encoding='utf-8'))}
+CARDS.update({cid: Card(CardType(row['type']), row['cost']) for cid, row in CARD_RULES.items()})
+DEFAULT_DECK = ["move_dash", "move_jump", "attack_slash", "attack_bomb", "attack_cross_ink", "attack_lane_strike"]
 MOVE_STEPS = {
     "move_dash": 1,
-    "move_jump": 1,
+    "move_jump": 2,
+    **{cid: rule["range"] for cid, rule in CARD_RULES.items() if rule["type"] == "MOVE"},
 }
 ACTION_EVENTS = {
     CardType.MOVE: "move_requested",
@@ -46,7 +51,7 @@ def card_cost(card_id: str) -> int | None:
 
 
 def list_cards() -> list[dict]:
-    return [{"card_id": card_id, "type": card.type.value, "cost": card.cost} for card_id, card in CARDS.items()]
+    return [{"card_id": card_id, "type": card.type.value, "cost": card.cost, **CARD_RULES.get(card_id, {})} for card_id, card in CARDS.items()]
 
 
 def validate_deck(card_ids: list[str]) -> list[str]:

@@ -2,6 +2,7 @@
 ## 카드는 아직 안정해져서 임의 카드 4장을 넣어서 테스트만 해봄ㅁ
 
 from typing import Annotated
+from collections import Counter
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import AfterValidator, BaseModel, StrictStr
@@ -46,6 +47,11 @@ def get_deck(user_id: UserId, db: DB):
 def put_deck(body: Deck, user_id: UserId, db: DB):
     statement = insert(UserDeck).values(user_id=user_id, cards=body.cards)
     try:
+        from app.shop import ensure_inventory
+        inventory = ensure_inventory(db, user_id)
+        if any(count > inventory.get(cid, 0) for cid, count in Counter(body.cards).items()):
+            db.rollback()
+            raise HTTPException(409, "보유 수량보다 많은 카드가 있습니다. 상점에서 추가 카드를 구매해 주세요.")
         db.execute(statement.on_conflict_do_update(index_elements=[UserDeck.user_id], set_={"cards": statement.excluded.cards}))
         db.commit()
     except SQLAlchemyError:

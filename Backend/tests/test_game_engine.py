@@ -101,17 +101,17 @@ def test_max_cost_limit():
 def test_playing_cost_interval():
     room = new_room([1, 2])
     advance(room, 10)
-    assert advance(room, 10.85) == []
-    events = advance(room, 10.86)
+    assert advance(room, 10.39) == []
+    events = advance(room, 10.40)
     assert events == [
         (1, {"type": "cost_updated", "cost": 7, "max_cost": 10}),
         (2, {"type": "cost_updated", "cost": 7, "max_cost": 10}),
     ]
-    advance(room, 11.71)
+    advance(room, 10.79)
     assert room.players[1].cost == 7
-    advance(room, 11.72)
+    advance(room, 10.80)
     assert room.players[1].cost == 8
-    advance(room, 10 + 0.86 * 4)
+    advance(room, 10 + 0.40 * 4)
     assert room.players[1].cost == MAX_COST
 
 
@@ -119,13 +119,13 @@ def test_deathmatch_cost_interval():
     room = new_room()
     advance(room, 250)
     room.players[1].cost = 0
-    advance(room, 250.44)
+    advance(room, 250.21)
     assert room.players[1].cost == 0
-    advance(room, 250.45)
+    advance(room, 250.22)
     assert room.players[1].cost == 1
-    advance(room, 250.9)
+    advance(room, 250.44)
     assert room.players[1].cost == 2
-    advance(room, 250 + 0.45 * 10)
+    advance(room, 250 + 0.22 * 10)
     assert room.players[1].cost == MAX_COST
 
 
@@ -138,9 +138,9 @@ def test_spend_cost_resumes_regen():
     assert not spend_cost(room, 1, 0, 20)
     assert room.players[1].cost == 7
     assert room.players[2].cost == MAX_COST
-    advance(room, 20.85)
+    advance(room, 20.39)
     assert room.players[1].cost == 7
-    assert advance(room, 20.86) == [(1, {"type": "cost_updated", "cost": 8, "max_cost": 10})]
+    assert advance(room, 20.40) == [(1, {"type": "cost_updated", "cost": 8, "max_cost": 10})]
 
 
 def test_deathmatch_transition_keeps_state():
@@ -161,12 +161,12 @@ def test_deathmatch_transition_keeps_state():
 
 def test_transition_does_not_double_grant():
     room = new_room()
-    advance(room, 249.5)
+    advance(room, 249.9)
     room.players[1].cost = 0
-    events = advance(room, 250.3)
+    events = advance(room, 250.24)
     assert room.players[1].cost == 1
     assert types(events) == ["deathmatch_started", "cost_updated", "game_tick"]
-    assert advance(room, 250.3) == []
+    assert advance(room, 250.24) == []
 
 
 def test_rooms_are_independent():
@@ -198,7 +198,7 @@ def test_disconnected_player_keeps_gaining():
     room = new_room()
     game_room.set_player_connected(1, False)
     advance(room, 10)
-    events = advance(room, 10.86)
+    events = advance(room, 10.40)
     assert (1, {"type": "cost_updated", "cost": 7, "max_cost": 10}) in events
     assert room.players[1].connected is False
 
@@ -345,7 +345,7 @@ def test_game_events(client, users, now):
 
         with websocket.state_lock:
             room.players[users[1]].cost = 4
-        now[0] = 10.86
+        now[0] = 10.40
         assert ws1.receive_json() == {"type": "cost_updated", "cost": 7, "max_cost": 10}
         assert ws2.receive_json() == {"type": "cost_updated", "cost": 5, "max_cost": 10}
 

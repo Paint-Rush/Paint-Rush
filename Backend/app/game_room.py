@@ -64,8 +64,31 @@ class PlayerState:
     total_painted: int = 0
     cost_mark: float = 0.0
     ultimate_used: bool = False
+    ultimate_charge: int = 0
+    ultimate_credited_tiles: set[tuple[int, int]] = field(default_factory=set)
     hp: int = MAX_HP
     knocked_out_at: float | None = None
+    stunned_until: float | None = None
+
+
+COLORIZER_OWNER_ID = -1
+COLORIZER_MAX_HP = 5
+COLORIZER_SPAWN_INTERVAL_SECONDS = 60.0
+COLORIZER_INVINCIBLE_SECONDS = 3.0
+COLORIZER_MOVE_INTERVAL_SECONDS = 2.0
+COLORIZER_CLEAR_RADIUS = 1
+COLORIZER_STEAL_RADIUS = 1
+COLORIZER_CATCH_DAMAGE = 1
+
+@dataclass
+class ColorizerState:
+    position: tuple[int, int]
+    hp: int = COLORIZER_MAX_HP
+    spawned_t: float = 0.0
+    activated: bool = False
+    last_move_t: float = 0.0
+    next_attack_t: float = 0.0
+    appearance: str = "character_01"
 
 
 @dataclass
@@ -84,6 +107,12 @@ class GameRoom:
     last_tick: int | None = None
     result: dict | None = None
     result_saved: bool = False
+    is_practice: bool = False
+    bot_next_action: dict[int, float] = field(default_factory=dict)
+    colorizers: dict[int, ColorizerState] = field(default_factory=dict)
+    next_colorizer_id: int = 1
+    colorizer_next_spawn_t: float = COLORIZER_SPAWN_INTERVAL_SECONDS
+    pending_bombs: list[dict] = field(default_factory=list)
 
 
 rooms: dict[uuid.UUID, GameRoom] = {}
@@ -104,15 +133,30 @@ def create_room(
 
     character_ids = character_ids or {}
     spawns = random.sample(SPAWN_POINTS, len(user_ids))
+    preferred_colors = dict(zip(
+        ("character_01", "character_02", "character_03", "character_04"),
+        (Color.BLUE, Color.RED, Color.GREEN, Color.YELLOW),
+    ))
+    assigned = {}
+    remaining = list(Color)
+    for user_id in user_ids:
+        preferred = preferred_colors.get(character_ids.get(user_id, DEFAULT_CHARACTER_ID))
+        if preferred in remaining:
+            assigned[user_id] = preferred
+            remaining.remove(preferred)
+    for user_id in user_ids:
+        if user_id not in assigned:
+            assigned[user_id] = remaining.pop(0)
+
     players = {
         user_id: PlayerState(
             user_id=user_id,
             character_id=character_ids.get(user_id, DEFAULT_CHARACTER_ID),
-            color=color,
+            color=assigned[user_id],
             spawn=spawn,
             position=spawn,
         )
-        for user_id, color, spawn in zip(user_ids, Color, spawns)
+        for user_id, spawn in zip(user_ids, spawns)
     }
     room = GameRoom(
         map_id=map_id,

@@ -65,6 +65,7 @@ def check_room_state(message, self_id):
             "user_id", "color", "character_id", "character_name", "ultimate_id", "ultimate_name",
             "spawn", "position", "alive", "connected", "tile_count",
             "hp", "max_hp", "knocked_out", "respawn_remaining_seconds",
+            "stunned", "stun_remaining_seconds",
         }
         assert p["color"] in {"RED", "BLUE", "GREEN", "YELLOW"} and p["character_id"] in CHARACTERS
         assert tuple(p["spawn"]) in SPAWN_POINTS
@@ -287,7 +288,7 @@ def test_rest_contract_for_client(client, users):
 
     h = headers(users[0])
     assert set(client.get("/users/me/deck", headers=h).json()) == {"cards"}
-    assert client.put("/users/me/deck", json={"cards": ["move_dash"] * 6}, headers=h).status_code == 200
+    assert client.put("/users/me/deck", json={"cards": DEFAULT_DECK}, headers=h).status_code == 200
     profile = client.get("/users/me/profile", headers=h).json()
     assert set(profile) == {"user_id", "username", "display_name", "preferred_character_id"}
     assert client.patch("/users/me/profile", json={"display_name": "Tester"}, headers=h).status_code == 200

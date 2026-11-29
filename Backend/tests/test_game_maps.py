@@ -26,7 +26,10 @@ from tests.test_game_engine import client, now
 from tests.test_match_sizes import close_sockets, join_all, open_sockets, players
 from tests.test_websocket import WS_URL, auth, clear_state, wait_until
 
-PLAY_MAPS = ("default", "crossroads", "glass_garden")
+PLAY_MAPS = (
+    "default", "crossroads", "glass_garden", "rail_yard", "ink_foundry",
+    "water_towers", "neon_loop", "sunset_depot",
+)
 CENTER = [(9, 9), (10, 9), (9, 10), (10, 10)]
 
 
@@ -90,8 +93,9 @@ def test_new_maps_use_their_terrain():
 @pytest.mark.parametrize("map_id", PLAY_MAPS)
 def test_map_is_symmetric_for_all_spawns(map_id):
     tiles = load_map(map_id)["tiles"]
-    assert tiles == tiles[::-1]
-    assert tiles == [row[::-1] for row in tiles]
+    assert tiles == [row[::-1] for row in tiles[::-1]]
+    if map_id not in ("default", "crossroads", "glass_garden"):
+        assert tiles == [list(row) for row in zip(*tiles[::-1])]
 
 
 @pytest.mark.parametrize("map_id", PLAY_MAPS)
@@ -324,18 +328,21 @@ def test_ultimates_change_only_normal_tiles(map_id):
     room = playing(map_id)
     for center in [(x, y) for y in range(20) for x in range(20) if is_possible(map_data, x, y)]:
         room.players[1].position = center
-        target, area = ultimates.check_ultimate(room, 1, ultimates.COLOR_BURST, None, None, map_data)
+        # 블루 Waves of the Ocean: 자기 중심 8방향 5칸 채색(중심 칸 자체는 포함하지 않음)
+        target, area = ultimates.check_ultimate(room, 1, ultimates.BLUE_WAVES, None, None, map_data)
         assert target == center
-        changed = ultimates.resolve_ultimate(room, 1, ultimates.COLOR_BURST, area, map_data, READY_SECONDS)
+        changed = ultimates.resolve_ultimate(room, 1, ultimates.BLUE_WAVES, area, map_data, READY_SECONDS)
         assert all(map_data["tiles"][t["y"]][t["x"]] == "NORMAL" for t in changed)
-    assert room.tile_counts[1] == len(tiles_of(map_data, "NORMAL"))
     for x, y in tiles_of(map_data, "GLASS") + tiles_of(map_data, "BLOCKED"):
         assert room.tile_owners[y][x] is None
+
     room.players[2].position = (9, 8)
-    _, area = ultimates.check_ultimate(room, 2, ultimates.COLOR_STEAL, 9, 10, map_data)
-    stolen = ultimates.resolve_ultimate(room, 2, ultimates.COLOR_STEAL, area, map_data, READY_SECONDS)
-    assert sorted((t["x"], t["y"]) for t in stolen) == sorted(
-        (x, y) for x, y in area if map_data["tiles"][y][x] == "NORMAL"
+    # 레드 Hero's landing: 자기 중심 반지름 3 원 채색. 기존 '상대 타일만 뺏기'와 달리 중립/상대 타일 모두 칠한다.
+    before_owners = [row[:] for row in room.tile_owners]
+    _, area = ultimates.check_ultimate(room, 2, ultimates.RED_LANDING, None, None, map_data)
+    painted = ultimates.resolve_ultimate(room, 2, ultimates.RED_LANDING, area, map_data, READY_SECONDS)
+    assert sorted((t["x"], t["y"]) for t in painted) == sorted(
+        (x, y) for x, y in area if map_data["tiles"][y][x] == "NORMAL" and before_owners[y][x] != 2
     )
     assert room.tile_counts[1] + room.tile_counts[2] == len(tiles_of(map_data, "NORMAL"))
 

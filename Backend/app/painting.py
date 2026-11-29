@@ -7,7 +7,7 @@ from app.game_room import GameRoom
 from app.maps import check_position, validate_map
 
 
-def paint_tile(room: GameRoom, user_id: int, x: int, y: int, map_data: dict, now: float | None = None) -> bool:
+def paint_tile(room: GameRoom, user_id: int, x: int, y: int, map_data: dict, now: float | None = None, *, charge: bool = True) -> bool:
     if type(user_id) is not int or user_id not in room.players:
         raise ValueError(f"룸 참가자가 아닙니다: {user_id!r}")
     if type(x) is not int or type(y) is not int:
@@ -24,11 +24,15 @@ def paint_tile(room: GameRoom, user_id: int, x: int, y: int, map_data: dict, now
     owner = room.tile_owners[y][x]
     if map_data["tiles"][y][x] != "NORMAL" or owner == user_id:
         return False
-    if owner is not None:
+    if owner in room.tile_counts:
         room.tile_counts[owner] -= 1
     room.tile_owners[y][x] = user_id
     room.tile_counts[user_id] += 1
     room.players[user_id].total_painted += 1
+    player = room.players[user_id]
+    if charge and (x, y) not in player.ultimate_credited_tiles:
+        player.ultimate_credited_tiles.add((x, y))
+        game_engine.add_ultimate_charge(player, 2)
     event_log.log_event(room.room_id, "tile_painted", {
         "user_id": user_id,
         "x": x,

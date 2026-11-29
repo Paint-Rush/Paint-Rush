@@ -12,8 +12,8 @@ from app.game_room import MAX_COST, MAX_HP, GameRoom, PlayerState, RoomStatus
 READY_SECONDS = 10
 GAME_SECONDS = 300
 DEATHMATCH_AT = 240
-COST_INTERVAL = 0.86
-DEATHMATCH_COST_INTERVAL = 0.45
+COST_INTERVAL = 0.40
+DEATHMATCH_COST_INTERVAL = 0.22
 EPSILON = 1e-9
 RESPAWN_SECONDS = 10
 
@@ -53,6 +53,12 @@ def respawn_remaining(player: PlayerState, now: float) -> int:
     if player.knocked_out_at is None:
         return 0
     return max(0, math.ceil(RESPAWN_SECONDS - (now - player.knocked_out_at) - EPSILON))
+
+
+def stun_remaining(player: PlayerState, now: float) -> int:
+    if player.stunned_until is None:
+        return 0
+    return max(0, math.ceil(player.stunned_until - now - EPSILON))
 
 
 def respawn(room: GameRoom, player: PlayerState) -> dict:
@@ -117,6 +123,8 @@ def check_card(room: GameRoom, user_id: int, hand_index: int, now: float) -> str
         raise ValueError("player_knocked_out")
     if not player.alive:
         raise ValueError("player_dead")
+    if player.stunned_until is not None and now < player.stunned_until:
+        raise ValueError("player_stunned")
     if not player.deck:
         raise ValueError("deck_not_initialized")
     if type(hand_index) is not int or not 0 <= hand_index < len(player.hand):
@@ -141,6 +149,12 @@ def use_card(room: GameRoom, user_id: int, hand_index: int, now: float) -> str:
     return card_id
 
 
+def add_ultimate_charge(player: PlayerState, amount: int) -> int:
+    player.ultimate_charge = min(100, player.ultimate_charge + amount)
+    player.ultimate_used = player.ultimate_charge < 100
+    return player.ultimate_charge
+
+
 def check_ultimate(room: GameRoom, user_id: int, now: float) -> characters.Character:
     player = room.players[user_id]
     if not is_active(room, now):
@@ -149,17 +163,20 @@ def check_ultimate(room: GameRoom, user_id: int, now: float) -> characters.Chara
         raise ValueError("player_knocked_out")
     if not player.alive:
         raise ValueError("player_dead")
+    if player.stunned_until is not None and now < player.stunned_until:
+        raise ValueError("player_stunned")
     character = characters.get_character(player.character_id)
     if character is None:
         raise ValueError("unknown_character")
-    if player.ultimate_used:
-        raise ValueError("ultimate_already_used")
+    if player.ultimate_charge < 100:
+        raise ValueError("ultimate_not_charged")
     return character
 
 
 def use_ultimate(room: GameRoom, user_id: int, now: float) -> characters.Character:
     character = check_ultimate(room, user_id, now)
     room.players[user_id].ultimate_used = True
+    room.players[user_id].ultimate_charge = 0
     return character
 
 
@@ -171,7 +188,7 @@ def start(room: GameRoom, now: float) -> dict | None:
     return {"type": "game_ready", "room_id": str(room.room_id), "remaining_seconds": READY_SECONDS}
 
 
-def advance(room: GameRoom, now: float) -> list[tuple[int | None, dict]]:
+def advance(room: GameRoom, now: float, map_data: dict | None = None) -> list[tuple[int | None, dict]]:
     if room.ready_at is None or room.status in (RoomStatus.FINISHED, RoomStatus.ABORTED):
         return []
     t = game_time(room, now)
@@ -199,10 +216,43 @@ def advance(room: GameRoom, now: float) -> list[tuple[int | None, dict]]:
     for player in map(room.players.get, room.player_order):
         if player.knocked_out_at is not None and now - player.knocked_out_at >= RESPAWN_SECONDS - EPSILON:
             events.append((None, respawn(room, player)))
+        if player.stunned_until is not None and now >= player.stunned_until - EPSILON:
+            player.stunned_until = None
+            events.append((None, {
+                "type": "player_unstunned", "room_id": str(room.room_id), "user_id": player.user_id,
+            }))
+    from app import colorizer
+    events.extend(colorizer.step(room, map_data, now))
+    if room.bot_next_action and map_data is not None:
+        from app.solo import advance_bots
+        events.extend(advance_bots(room, map_data, now))
+    events.extend(detonate_bombs(room, now))
     seconds = ready_remaining(room, now) if status is RoomStatus.READY else remaining(room, now)
     if seconds != room.last_tick:
         room.last_tick = seconds
         events.append((None, {"type": "game_tick", "status": status.value, "remaining_seconds": seconds}))
+    return events
+
+
+def detonate_bombs(room: GameRoom, now: float) -> list[tuple[int | None, dict]]:
+    from app import attacks, colorizer  # 순환 import 방지(attacks.py가 game_engine을 import함)
+
+    events: list[tuple[int | None, dict]] = []
+    remaining_bombs = []
+    for bomb in room.pending_bombs:
+        if now < bomb["detonate_at"] - EPSILON:
+            remaining_bombs.append(bomb)
+            continue
+        events.append((None, {
+            "type": "ultimate_bomb_exploded",
+            "room_id": str(room.room_id),
+            "user_id": bomb["user_id"],
+            "positions": [list(point) for point in bomb["positions"]],
+        }))
+        hits = attacks.hit_players(room, bomb["user_id"], bomb["positions"], now, damage=bomb["damage"])
+        hits += colorizer.hit_colorizer(room, bomb["user_id"], bomb["positions"], now, damage=bomb["damage"])
+        events.extend((None, message) for message in hits)
+    room.pending_bombs = remaining_bombs
     return events
 
 

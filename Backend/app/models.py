@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, LargeBinary, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -43,6 +43,26 @@ class UserDeck(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     cards: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+
+
+class UserCard(Base):
+    __tablename__ = "user_cards"
+    __table_args__ = (CheckConstraint("quantity BETWEEN 0 AND 6", name="ck_user_cards_quantity"),)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    card_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    quantity: Mapped[int] = mapped_column(nullable=False)
+
+
+class CardPurchase(Base):
+    __tablename__ = "card_purchases"
+    __table_args__ = (CheckConstraint("price > 0 AND gold_after >= 0 AND quantity_after BETWEEN 1 AND 6", name="ck_card_purchases_values"),)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    card_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    price: Mapped[int] = mapped_column(nullable=False)
+    gold_after: Mapped[int] = mapped_column(nullable=False)
+    quantity_after: Mapped[int] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class Match(Base):
@@ -145,3 +165,9 @@ class MatchReward(Base):
     level_before: Mapped[int] = mapped_column(nullable=False)
     level_after: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+class UserAvatar(Base):
+    __tablename__ = "user_avatars"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    image: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)

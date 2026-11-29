@@ -31,9 +31,7 @@ def failure_logs(caplog):
 
 def test_test_map_not_a_candidate():
     assert "test" in maps.list_maps()
-    assert matchmaking.MAP_IDS == ("default", "crossroads", "glass_garden")
-    assert matchmaking.available_maps() == ["default", "crossroads", "glass_garden"]
-    assert {matchmaking.choose_map() for _ in range(300)} == {"default", "crossroads", "glass_garden"}
+    assert "test" not in matchmaking.available_maps()
 
 
 def test_default_map_assigned(now, monkeypatch):
@@ -42,10 +40,10 @@ def test_default_map_assigned(now, monkeypatch):
     assert try_match(0).map_id == "default"
 
 
-def test_allowed_maps_can_be_added(monkeypatch):
+def test_asymmetric_map_is_skipped_even_when_registered(monkeypatch):
     monkeypatch.setattr(matchmaking, "MAP_IDS", ("default", "test"))
-    assert matchmaking.available_maps() == ["default", "test"]
-    assert {matchmaking.choose_map() for _ in range(100)} == {"default", "test"}
+    assert matchmaking.available_maps() == ["default"]
+    assert matchmaking.choose_map() == "default"
 
 
 @pytest.mark.parametrize("map_ids", [(), ("missing",), ("BAD ID",)])

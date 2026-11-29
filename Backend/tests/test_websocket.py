@@ -182,9 +182,9 @@ def test_both_receive_match_found(client, users):
                     "color": room.players[uid].color.value,
                     "spawn": list(room.players[uid].spawn),
                     "character_id": "character_01",
-                    "character_name": "테스트 캐릭터 1",
+                    "character_name": "블루",
                     "ultimate_id": "ultimate_01",
-                    "ultimate_name": "테스트 궁극기 1",
+                    "ultimate_name": "Waves of the Ocean",
                 }
                 for uid in users[:2]
             ],
@@ -239,9 +239,9 @@ def test_room_state(client, users):
             "user_id": player.user_id,
             "color": player.color.value,
             "character_id": "character_01",
-            "character_name": "테스트 캐릭터 1",
+            "character_name": "블루",
             "ultimate_id": "ultimate_01",
-            "ultimate_name": "테스트 궁극기 1",
+            "ultimate_name": "Waves of the Ocean",
             "spawn": list(player.spawn),
             "position": list(player.position),
             "alive": True,
@@ -251,6 +251,8 @@ def test_room_state(client, users):
             "max_hp": 3,
             "knocked_out": False,
             "respawn_remaining_seconds": 0,
+            "stunned": False,
+            "stun_remaining_seconds": 0,
         }
 
 

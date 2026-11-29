@@ -122,7 +122,7 @@ def test_events_sent_only_after_commit(client, now, monkeypatch):
     assert seen == [4]
 
 
-def test_failed_save_sends_nothing_then_retry_sends(client, now, monkeypatch):
+def test_failed_save_reports_error_then_room_sync_retries(client, now, monkeypatch):
     ids = make_users(4, rps=[500] * 4)
     sent = recording(monkeypatch)
     original = websocket.store_result
@@ -139,21 +139,22 @@ def test_failed_save_sends_nothing_then_retry_sends(client, now, monkeypatch):
         room = play(sockets, ids, now)
         receive_until(sockets[0], "game_result")
         assert wait_until(lambda: not websocket.timers)
-        assert not any(m["type"] == "reward_settlement" for _, m in sent)
+        for index in (0, 2):
+            error = receive_until(sockets[index], "reward_settlement")
+            assert error["applied"] is False and error["reason"] == "settlement_failed"
         assert rows(room.room_id) == {}
         assert balances(ids) == [(None, None)] * 4
 
         failing[0] = False
-        sockets[2].send_json({"type": "room_leave"})
+        sockets[2].send_json({"type": "room_state"})
         mine = receive_until(sockets[2], "reward_settlement")
-        receive_until(sockets[2], "room_left")
         other = receive_until(sockets[0], "reward_settlement")
     finally:
         close(sockets)
     stored = rows(room.room_id)
     assert {key: mine[key] for key in REWARD_FIELDS} == stored[ids[2]]
     assert {key: other[key] for key in REWARD_FIELDS} == stored[ids[0]]
-    assert len([m for _, m in sent if m["type"] == "reward_settlement"]) == 4
+    assert len([m for _, m in sent if m["type"] == "reward_settlement" and m["applied"]]) == 4
 
 
 def test_reconnect_restores_reward_without_paying_again(client, now):

@@ -157,6 +157,8 @@ def load_match_record(db: Session, match_id) -> tuple[dict, list[dict]] | None:
 
 
 def save_match_result(room: GameRoom, db: Session) -> None:
+    if room.is_practice:
+        return
     match, players = record = match_record(room)
     try:
         if db.get(Match, room.room_id) is None:

@@ -105,7 +105,8 @@ def test_bfs_uses_linked_queue(monkeypatch):
 def test_move_card_steps_defined():
     move_cards = {card_id for card_id, card in CARDS.items() if card.type is CardType.MOVE}
     assert set(MOVE_STEPS) == move_cards
-    assert MOVE_STEPS == {"move_dash": 1, "move_jump": 1}
+    assert (MOVE_STEPS["move_dash"], MOVE_STEPS["move_jump"]) == (1, 2)
+    assert len(MOVE_STEPS) == 32
 
 
 @pytest.mark.parametrize("tile", ["NORMAL", "GLASS"])

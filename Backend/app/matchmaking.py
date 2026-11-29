@@ -22,7 +22,10 @@ from app.game_room import (
 MATCH_SIZE = MIN_PLAYERS
 MAX_MATCH_SIZE = MAX_PLAYERS
 MATCH_WAIT_SECONDS = 10
-MAP_IDS: tuple[str, ...] = (DEFAULT_MAP_ID, "crossroads", "glass_garden")
+MAP_IDS: tuple[str, ...] = (
+    DEFAULT_MAP_ID, "crossroads", "glass_garden",
+    "rail_yard", "ink_foundry", "water_towers", "neon_loop", "sunset_depot",
+)
 
 waiting_queue = LinkedQueue()
 selections: dict[int, str] = {}
@@ -49,7 +52,9 @@ def available_maps() -> list[str]:
             map_data = maps.load_map(map_id)
         except (FileNotFoundError, ValueError):
             continue
-        if map_data["width"] == MAP_SIZE and map_data["height"] == MAP_SIZE:
+        tiles = map_data["tiles"]
+        if (map_data["width"] == map_data["height"] == MAP_SIZE
+                and tiles == [row[::-1] for row in tiles[::-1]]):
             result.append(map_id)
     return result
 

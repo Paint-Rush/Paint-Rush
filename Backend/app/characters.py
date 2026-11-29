@@ -1,5 +1,5 @@
 ## 플레이어블 캐릭터 관련 모듈
-## 아직 플블캐 기획이 안되어있어서 그냥 테스트 캐릭터로 2개 넣어둠ㅁ
+## 2026-11-25: 제목 없음.txt 밸런스 기획안 기준 4색 캐릭터로 확정
 
 from typing import NamedTuple
 
@@ -14,8 +14,10 @@ class Character(NamedTuple):
 CHARACTERS = {
     character.character_id: character
     for character in [
-        Character("character_01", "테스트 캐릭터 1", "ultimate_01", "테스트 궁극기 1"),
-        Character("character_02", "테스트 캐릭터 2", "ultimate_02", "테스트 궁극기 2"),
+        Character("character_01", "블루", "ultimate_01", "Waves of the Ocean"),
+        Character("character_02", "레드", "ultimate_02", "Hero's landing"),
+        Character("character_03", "그린", "ultimate_03", "God's shield"),
+        Character("character_04", "옐로우", "ultimate_04", "Flower Dance"),
     ]
 }
 

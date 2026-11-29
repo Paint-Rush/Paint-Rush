@@ -14,9 +14,9 @@ import uuid
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 from starlette.concurrency import run_in_threadpool
 
-from app import attacks, decks, event_log, game_engine, matchmaking, movement, profiles, ranks, rewards, ultimates
+from app import attacks, colorizer, decks, event_log, game_engine, matchmaking, movement, profiles, ranks, rewards, ultimates
 from app.auth import get_token_user_id
-from app.cards import ACTION_EVENTS, CARDS, MOVE_STEPS, CardType, card_cost
+from app.cards import ACTION_EVENTS, CARDS, CARD_RULES, MOVE_STEPS, CardType, card_cost
 from app.characters import character_info, get_character
 from app.database import SessionLocal
 from app.game_room import (
@@ -40,6 +40,7 @@ CARD_ERRORS = {
     "game_not_playing": "게임 진행 중에만 카드를 사용할 수 있습니다.",
     "player_dead": "사망 상태에서는 카드를 사용할 수 없습니다.",
     "player_knocked_out": "기절 상태에서는 카드를 사용할 수 없습니다.",
+    "player_stunned": "스턴 상태에서는 카드를 사용할 수 없습니다.",
     "deck_not_initialized": "덱이 초기화되지 않았습니다.",
     "invalid_hand_index": "잘못된 손패 인덱스입니다.",
     "unknown_card": "등록되지 않은 카드입니다.",
@@ -58,12 +59,15 @@ ULTIMATE_ERRORS = {
     "game_not_playing": "게임 진행 중에만 궁극기를 사용할 수 있습니다.",
     "player_dead": "사망 상태에서는 궁극기를 사용할 수 없습니다.",
     "player_knocked_out": "기절 상태에서는 궁극기를 사용할 수 없습니다.",
+    "player_stunned": "스턴 상태에서는 궁극기를 사용할 수 없습니다.",
     "unknown_character": "등록되지 않은 캐릭터입니다.",
-    "ultimate_already_used": "이번 경기에서 이미 궁극기를 사용했습니다.",
+    "ultimate_already_used": "궁극기를 충전해야 합니다.",
+    "ultimate_not_charged": "새로운 타일을 칠해 궁극기를 100% 충전하세요.",
     "unknown_ultimate": "등록되지 않은 궁극기입니다.",
     "map_unavailable": "맵 데이터를 불러올 수 없습니다.",
     "invalid_ultimate_target": "잘못된 궁극기 목표 좌표입니다.",
     "ultimate_out_of_range": "궁극기 사용 가능한 거리를 벗어났습니다.",
+    "invalid_ultimate_direction": "방향을 선택해야 하는 궁극기입니다 (N/E/S/W).",
 }
 LEAVE_ERRORS = {
     "not_in_room": "참가 중인 게임 룸이 없습니다.",
@@ -71,7 +75,10 @@ LEAVE_ERRORS = {
     "result_not_available": "경기 결과가 아직 확정되지 않았습니다.",
     "result_save_failed": "경기 결과 저장에 실패했습니다. 다시 시도해주세요.",
 }
-LOGGED_EVENTS = ("game_started", "deathmatch_started", "game_finished", "game_result", "player_respawned")
+LOGGED_EVENTS = (
+    "game_started", "deathmatch_started", "game_finished", "game_result", "player_respawned",
+    "player_unstunned", "ultimate_bomb_exploded",
+)
 SESSION_REPLACED = 4000
 TIMER_STEP = 0.05
 TIMER_MAX_FAILURES = 5
@@ -146,6 +153,7 @@ def room_state(room: GameRoom, user_id: int, map_data: dict) -> dict:
         "room_id": str(room.room_id),
         "status": room.status.value,
         "map_id": room.map_id,
+        "is_solo": bool(room.bot_next_action),
         "map": {"width": map_data["width"], "height": map_data["height"], "tiles": map_data["tiles"]},
         "players": [
             {
@@ -156,11 +164,14 @@ def room_state(room: GameRoom, user_id: int, map_data: dict) -> dict:
                 "position": list(player.position),
                 "alive": player.alive,
                 "connected": player.connected,
+                "is_bot": player.user_id in room.bot_next_action,
                 "tile_count": room.tile_counts.get(player.user_id, 0),
                 "hp": player.hp,
                 "max_hp": MAX_HP,
                 "knocked_out": player.knocked_out_at is not None,
                 "respawn_remaining_seconds": game_engine.respawn_remaining(player, now),
+                "stunned": player.stunned_until is not None and now < player.stunned_until,
+                "stun_remaining_seconds": game_engine.stun_remaining(player, now),
             }
             for player in map(room.players.get, room.player_order)
         ],
@@ -168,6 +179,13 @@ def room_state(room: GameRoom, user_id: int, map_data: dict) -> dict:
         "my_hand": list(room.players[user_id].hand),
         "my_next_card": next(iter(room.players[user_id].draw_queue), None),
         "my_ultimate_used": room.players[user_id].ultimate_used,
+        "my_ultimate_charge": room.players[user_id].ultimate_charge,
+        "colorizers": colorizer.colorizer_states(room),
+        "pending_bombs": [
+            {"user_id": bomb["user_id"], "positions": [list(point) for point in bomb["positions"]],
+             "detonate_in_seconds": max(0, bomb["detonate_at"] - now)}
+            for bomb in room.pending_bombs
+        ],
         "tile_owners": [row[:] for row in room.tile_owners],
         "started_at": room.started_at.isoformat() if room.started_at else None,
         **game_engine.timer_state(room, now),
@@ -188,6 +206,14 @@ async def build_room_state(user_id: int) -> dict:
         return room_state(room, user_id, map_data)
 
 
+def winner_display_name(user_id: int) -> str | None:
+    from app.models import UserProfile
+
+    with SessionLocal() as db:
+        profile = db.get(UserProfile, user_id)
+        return profile.display_name if profile else None
+
+
 def result_message(room: GameRoom) -> dict:
     return {"type": "game_result", "match_id": str(room.room_id), **room.result}
 
@@ -205,10 +231,14 @@ def load_settlements(room: GameRoom) -> dict[int, list[dict]]:
 
 
 async def send_settlements(room: GameRoom, user_ids: list[int]) -> None:
+    if room.is_practice:
+        await send_unapplied_settlements(room, user_ids, "practice_match")
+        return
     try:
         settlements = await run_in_threadpool(load_settlements, room)
     except Exception:
-        logger.exception("rank settlement load failed: %s", room.room_id)
+        logger.exception("settlement load failed: %s", room.room_id)
+        await send_unapplied_settlements(room, user_ids, "settlement_failed")
         return
     for user_id in user_ids:
         if user_id in settlements and user_id not in restoring:
@@ -216,7 +246,23 @@ async def send_settlements(room: GameRoom, user_ids: list[int]) -> None:
                 await send_to(user_id, message)
 
 
+async def send_unapplied_settlements(room: GameRoom, user_ids: list[int], reason: str) -> None:
+    match_id = str(room.room_id)
+    for user_id in user_ids:
+        if user_id in restoring:
+            continue
+        for kind in ("rank_settlement", "reward_settlement"):
+            await send_to(user_id, {
+                "type": kind, "room_id": match_id, "match_id": match_id,
+                "applied": False, "reason": reason,
+            })
+
+
 async def save_result(room: GameRoom) -> bool:
+    if room.is_practice:
+        room.result_saved = True
+        await send_settlements(room, room.player_order)
+        return True
     try:
         await run_in_threadpool(store_result, room)
     except Exception as e:
@@ -224,6 +270,7 @@ async def save_result(room: GameRoom) -> bool:
         with state_lock:
             if not room.result_saved:
                 event_log.log_event(room.room_id, "result_save_failed", {"error": type(e).__name__})
+        await send_unapplied_settlements(room, room.player_order, "settlement_failed")
         return False
     with state_lock:
         newly_saved = not room.result_saved
@@ -248,6 +295,10 @@ def log_timer_events(room: GameRoom, events: list[tuple[int | None, dict]]) -> N
 
 
 async def run_timer(room: GameRoom) -> None:
+    try:
+        npc_map = await run_in_threadpool(load_map, room.map_id)
+    except (ValueError, FileNotFoundError):
+        npc_map = None
     failures = 0
     logged = 0
     pending = []
@@ -258,7 +309,7 @@ async def run_timer(room: GameRoom) -> None:
                 with state_lock:
                     if get_room(room.room_id) is not room:
                         return
-                    pending += game_engine.advance(room, game_engine.clock())
+                    pending += game_engine.advance(room, game_engine.clock(), npc_map)
                     finished = room.status is RoomStatus.FINISHED
                     if finished and room.result is None:
                         try:
@@ -285,6 +336,18 @@ async def run_timer(room: GameRoom) -> None:
                     logger.exception("game timer failed: %s", room.room_id)
                 continue
             failures = 0
+            if finished and room.result and any(message["type"] == "game_result" for _, message in events):
+                try:
+                    winner_name = await run_in_threadpool(winner_display_name, room.result["winner_id"])
+                except Exception:
+                    logger.exception("winner name load failed: %s", room.room_id)
+                else:
+                    if winner_name:
+                        with state_lock:
+                            room.result["winner_name"] = winner_name
+                        for _, message in events:
+                            if message["type"] == "game_result":
+                                message["winner_name"] = winner_name
             for user_id, message in events:
                 if user_id is None:
                     await send_to_room(room, message)
@@ -293,6 +356,10 @@ async def run_timer(room: GameRoom) -> None:
             if finished:
                 if room.result is not None:
                     await save_result(room)
+                if room.is_practice and not is_connected(room.player_order[0]):
+                    with state_lock:
+                        remove_room(room.room_id)
+                    event_log.forget(room.room_id)
                 return
     except Exception:
         logger.exception("game timer failed: %s", room.room_id)
@@ -556,7 +623,7 @@ async def card_use(user_id: int, websocket: WebSocket, data: dict) -> None:
                 if map_data is None:
                     raise ValueError("map_unavailable")
                 path = movement.check_move(
-                    room, user_id, data.get("target_x"), data.get("target_y"), map_data, MOVE_STEPS[card_id], now,
+                    room, user_id, data.get("target_x"), data.get("target_y"), map_data, MOVE_STEPS[card_id], now, card_id,
                 )
             if CARDS[card_id].type is CardType.ATTACK:
                 if not game_engine.can_afford(room, user_id, card_cost(card_id), now):
@@ -595,12 +662,15 @@ async def card_use(user_id: int, websocket: WebSocket, data: dict) -> None:
                     "card_id": card_id,
                 })
                 moved = {"type": "player_moved", "user_id": user_id, "x": route[-1][0], "y": route[-1][1], "path": route}
-                tiles = movement.paint_path(room, user_id, path, map_data, now)
+                tiles = movement.paint_path(room, user_id, path, map_data, now, card_id)
                 painted = {"type": "tiles_updated", "room_id": str(room.room_id), "tiles": tiles}
             if area:
                 target = [data["target_x"], data["target_y"]]
                 tiles = attacks.resolve_attack(room, user_id, card_id, area, map_data, now)
-                hits = attacks.hit_players(room, user_id, area, now)
+                damage=CARD_RULES.get(card_id,{}).get('damage',1)
+                hits = attacks.hit_players(room, user_id, area, now, damage=damage) if damage else []
+                if damage:
+                    hits.extend(colorizer.hit_colorizer(room, user_id, area, now, damage))
                 resolved = {
                     "type": "attack_resolved",
                     "room_id": str(room.room_id),
@@ -655,38 +725,17 @@ async def ultimate_use(user_id: int, websocket: WebSocket, data: dict) -> None:
             if not room:
                 raise ValueError("not_in_room")
             now = game_engine.clock()
-            character = game_engine.check_ultimate(room, user_id, now)
-            target, area = ultimates.check_ultimate(
-                room, user_id, character.ultimate_id, data.get("target_x"), data.get("target_y"), map_data,
+            messages = ultimates.execute(
+                room, user_id, map_data, now,
+                target_x=data.get("target_x"), target_y=data.get("target_y"), direction=data.get("direction"),
             )
         except ValueError as e:
             code = str(e)
-        else:
-            tiles = ultimates.resolve_ultimate(room, user_id, character.ultimate_id, area, map_data, now)
-            game_engine.use_ultimate(room, user_id, now)
-            activated = {
-                "type": "ultimate_activated",
-                "room_id": str(room.room_id),
-                "user_id": user_id,
-                "character_id": character.character_id,
-                "ultimate_id": character.ultimate_id,
-                "target_x": target[0],
-                "target_y": target[1],
-                "affected_tiles": [list(point) for point in area],
-                "changed_tiles": [[tile["x"], tile["y"]] for tile in tiles],
-            }
-            event_log.log_event(room.room_id, "ultimate_activated", {
-                "user_id": user_id,
-                "character_id": character.character_id,
-                "ultimate_id": character.ultimate_id,
-            })
-            painted = {"type": "tiles_updated", "room_id": str(room.room_id), "tiles": tiles}
     if code:
         await websocket.send_json(error(code, ULTIMATE_ERRORS[code]))
         return
-    await send_to_room(room, activated)
-    if tiles:
-        await send_to_room(room, painted)
+    for message in messages:
+        await send_to_room(room, message)
 
 
 async def room_leave(user_id: int, websocket: WebSocket) -> None:
@@ -706,7 +755,10 @@ async def room_leave(user_id: int, websocket: WebSocket) -> None:
     if not code:
         with state_lock:
             if get_player_room(user_id) is room:
-                leave_room(user_id)
+                if room.is_practice:
+                    remove_room(room.room_id)
+                else:
+                    leave_room(user_id)
                 event_log.log_event(room.room_id, "room_left", {"user_id": user_id})
                 if get_room(room.room_id) is None:
                     event_log.log_event(room.room_id, "room_removed")
@@ -721,6 +773,14 @@ async def room_leave(user_id: int, websocket: WebSocket) -> None:
 
 async def room_state_request(user_id: int, websocket: WebSocket) -> None:
     await websocket.send_json(await build_room_state(user_id))
+    with state_lock:
+        room = get_player_room(user_id)
+        finished = room is not None and room.result is not None
+    if finished:
+        if room.result_saved:
+            await send_settlements(room, [user_id])
+        else:
+            await save_result(room)
 
 
 HANDLERS = {

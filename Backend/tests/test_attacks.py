@@ -88,33 +88,26 @@ def test_slash_rejects_blocked_and_glass(tile):
         check_attack(room, 1, "attack_slash", 5, 6, map_data, 10)
 
 
-def test_bomb_clears_only_opponent_normal_tiles():
+def test_bomb_paints_neutral_and_opponent_normal_tiles():
     room = room_at(user_ids=(1, 2, 3, 4))
     map_data = grid(blocked=[(4, 4)], glass=[(6, 4)])
     own(room, 2, (5, 4), (4, 5), (4, 4), (6, 4), (8, 8))
     own(room, 3, (6, 6))
     own(room, 1, (5, 5), (6, 5))
-    painted = {uid: p.total_painted for uid, p in room.players.items()}
     area, tiles = attack(room, "attack_bomb", (5, 5), map_data)
     assert len(area) == 9
-    assert sorted((t["x"], t["y"], t["previous_owner"]) for t in tiles) == [(4, 5, 2), (5, 4, 2), (6, 6, 3)]
-    assert all(t["new_owner"] is None for t in tiles)
-    for x, y in [(5, 4), (4, 5), (6, 6)]:
-        assert room.tile_owners[y][x] is None
-    assert room.tile_owners[4][4] == 2 and room.tile_owners[4][6] == 2
-    assert room.tile_owners[8][8] == 2
-    assert room.tile_owners[5][5] == 1 and room.tile_owners[5][6] == 1
-    assert room.tile_counts == {1: 2, 2: 3, 3: 0, 4: 0} == owned(room)
-    assert {uid: p.total_painted for uid, p in room.players.items()} == painted
-    assert room.players[1].position == (5, 5)
+    assert {(t["x"], t["y"], t["previous_owner"]) for t in tiles} == {
+        (4, 5, 2), (5, 4, 2), (6, 6, 3), (4, 6, None), (5, 6, None),
+    }
+    assert all(t["new_owner"] == 1 for t in tiles)
+    assert room.tile_counts == {1: 7, 2: 3, 3: 0, 4: 0} == owned(room)
 
 
-def test_bomb_on_empty_area_succeeds_without_changes():
+def test_bomb_paints_empty_area():
     room = room_at()
-    before = state(room)
     area, tiles = attack(room, "attack_bomb", (6, 6))
-    assert len(area) == 9 and tiles == []
-    assert state(room) == before
+    assert len(area) == len(tiles) == 9
+    assert all(room.tile_owners[y][x] == 1 for x, y in area)
 
 
 @pytest.mark.parametrize("position, center, size", [
@@ -161,8 +154,8 @@ def test_attack_result_matches_final_tiles():
     attack(room, "attack_bomb", (5, 7))
     room.status = RoomStatus.FINISHED
     rows = {r["user_id"]: r for r in calculate_results(room)["results"]}
-    assert rows[1]["painted_tiles"] == 1 and rows[2]["painted_tiles"] == 0
-    assert rows[1]["total_painted"] == 1 and rows[2]["total_painted"] == 2
+    assert rows[1]["painted_tiles"] == 9 and rows[2]["painted_tiles"] == 0
+    assert rows[1]["total_painted"] == 9 and rows[2]["total_painted"] == 2
     assert rows[1]["kills"] == rows[1]["deaths"] == 0
 
 
@@ -192,8 +185,8 @@ def test_slash_over_websocket_sends_events_and_rotates(client, users, now):
         painted = {"type": "tiles_updated", "room_id": str(room.room_id), "tiles": [tile]}
         assert collect_until(ws1, "tiles_updated") == [
             {"type": "card_used", "user_id": a, "card_id": "attack_slash", "hand_index": 1},
-            {"type": "hand_updated", "hand": player.hand, "cost": 3},
-            {"type": "cost_updated", "cost": 3, "max_cost": 10},
+            {"type": "hand_updated", "hand": player.hand, "cost": 4},
+            {"type": "cost_updated", "cost": 4, "max_cost": 10},
             {"type": "attack_requested", "user_id": a, "card_id": "attack_slash"},
             resolved,
             painted,
@@ -206,7 +199,7 @@ def test_slash_over_websocket_sends_events_and_rotates(client, users, now):
         ]
         assert player.hand[1] == next_card
         assert list(player.draw_queue) == queue[1:] + ["attack_slash"]
-        assert player.cost == 3 and player.cards_used == 1 and player.cost_used == CARDS["attack_slash"].cost
+        assert player.cost == 4 and player.cards_used == 1 and player.cost_used == CARDS["attack_slash"].cost
         assert player.position == (5, 5)
         for ws, uid in ((ws1, a), (ws2, b)):
             current = sync(ws)
@@ -244,10 +237,12 @@ def test_bomb_over_websocket_sends_null_owner(client, users, now):
             resolved = next(m for m in messages if m["type"] == "attack_resolved")
             assert resolved["card_id"] == "attack_bomb" and [resolved["target_x"], resolved["target_y"]] == [7, 6]
             assert sorted(map(tuple, resolved["affected_tiles"])) == sorted((x, y) for x in (6, 7, 8) for y in (5, 6, 7))
-            assert messages[-1]["tiles"] == [{"x": 7, "y": 7, "previous_owner": b, "new_owner": None}]
+            assert {"x": 7, "y": 7, "previous_owner": b, "new_owner": a} in messages[-1]["tiles"]
+            assert len(messages[-1]["tiles"]) == 8
         assert room.tile_owners[8][8] == b and room.tile_owners[6][7] == a
-        assert room.tile_counts == owned(room) == {a: 1, b: 1}
-        assert room.players[a].cost == 5 and room.players[a].cost_used == 5
+        assert room.tile_counts == owned(room) == {a: 9, b: 1}
+        assert room.players[a].cost == 10 - CARDS["attack_bomb"].cost
+        assert room.players[a].cost_used == CARDS["attack_bomb"].cost
         assert sync(ws1) == [] and sync(ws2) == []
 
 
@@ -258,6 +253,8 @@ def test_bomb_without_changes_sends_no_tiles_updated(client, users, now):
         set_position(room, users[0], (5, 5))
         with websocket.state_lock:
             room.players[users[0]].hand = ["attack_bomb", "move_dash", "move_jump"]
+            room.players[users[0]].cost = 10
+            own(room, users[0], *((x, y) for y in range(4, 7) for x in range(4, 7)))
         ws1.send_json({"type": "card_use", "hand_index": 0, "target_x": 5, "target_y": 5})
         assert collect_until(ws1, "attack_resolved")[-1]["affected_tiles"]
         assert collect_until(ws2, "attack_resolved")
@@ -266,7 +263,7 @@ def test_bomb_without_changes_sends_no_tiles_updated(client, users, now):
 
 
 @pytest.mark.parametrize("change, message, code", [
-    ({"cost": 2}, {"hand_index": 1, "target_x": 5, "target_y": 6}, "insufficient_cost"),
+    ({"cost": 1}, {"hand_index": 1, "target_x": 5, "target_y": 6}, "insufficient_cost"),
     ({}, {"hand_index": 1}, "target_required"),
     ({}, {"hand_index": 1, "target_x": 5}, "invalid_attack_target"),
     ({}, {"hand_index": 1, "target_x": 6, "target_y": 6}, "attack_out_of_range"),
@@ -286,6 +283,7 @@ def test_failed_attack_keeps_cost_hand_and_tiles(client, users, now, change, mes
                 room.players[a].cost = change["cost"]
             if change.get("bomb"):
                 room.players[a].hand[1] = "attack_bomb"
+                room.players[a].cost = 10
             room.tile_owners[6][5] = b
             room.tile_counts[b] += 1
             before = ws_state(room, a)
@@ -380,8 +378,8 @@ def test_concurrent_attacks_and_move_keep_state_consistent(client, users, now):
 
         assert room.tile_counts == owned(room)
         assert room.tile_owners[4][5] == a and room.tile_owners[7][4] == b and room.tile_owners[6][4] == b
-        assert room.tile_owners[6][5] in (a, None)
-        for uid, spent in ((a, 6), (b, 8)):
+        assert room.tile_owners[6][5] in (a, b)
+        for uid, spent in ((a, 2 * CARDS["attack_slash"].cost), (b, CARDS["attack_bomb"].cost + CARDS["attack_slash"].cost)):
             player = room.players[uid]
             assert player.cards_used == 2 and player.cost_used == spent and player.cost == 10 - spent
             assert len(player.hand) == 3 and len(list(player.draw_queue)) == 3
